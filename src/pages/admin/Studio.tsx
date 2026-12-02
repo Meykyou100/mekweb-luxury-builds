@@ -135,7 +135,7 @@ export function StudioLayout() {
           <span>
             MekWeb <em>Studio</em>
           </span>
-          <Link to="/" className="text-link">
+          <Link to="/" reloadDocument className="text-link">
             Voir le site <ArrowUpRight size={14} />
           </Link>
         </header>
@@ -229,7 +229,7 @@ export function Login() {
   return (
     <div className="studio-login">
       <section className="login-brand">
-        <Link to="/">
+        <Link to="/" reloadDocument>
           <BrandLogo />
         </Link>
         <p className="eyebrow">MekWeb Studio</p>
@@ -356,7 +356,7 @@ export function Login() {
               </button>
             )}
           </form>
-          <Link to="/" className="text-link">
+          <Link to="/" reloadDocument className="text-link">
             <ArrowLeft size={14} />
             Retour au site
           </Link>

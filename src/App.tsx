@@ -1,15 +1,11 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
 
-const Devis = lazy(() => import("./pages/Devis"));
-const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const StudioLayout = lazy(() =>
   import("./pages/admin/Studio").then((m) => ({ default: m.StudioLayout })),
 );
@@ -45,20 +41,6 @@ const ProjectDetail = lazy(() =>
 );
 const queryClient = new QueryClient();
 
-function RouteTitle() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    document.title = pathname.startsWith("/admin")
-      ? "MekWeb Studio — Espace privé"
-      : pathname === "/devis"
-        ? "Votre projet | MekWeb"
-        : pathname === "/confidentialite"
-          ? "Confidentialité | MekWeb"
-          : "Création site web Maroc | MekWeb Agency";
-  }, [pathname]);
-  return null;
-}
-
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
@@ -72,7 +54,6 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <RouteTitle />
             <Suspense
               fallback={
                 <div className="studio-loading" role="status">
@@ -81,11 +62,6 @@ const App = () => {
               }
             >
               <Routes>
-                <Route path="/" element={<Index />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-                <Route path="/devis" element={<Devis />} />
-                <Route path="/confidentialite" element={<Confidentialite />} />
                 <Route path="/admin/login" element={<Login />} />
                 <Route path="/admin" element={<StudioLayout />}>
                   <Route index element={<Overview />} />
@@ -107,6 +83,8 @@ const App = () => {
                   <Route path="catalogue/:id" element={<CatalogEditor />} />
                   <Route path="parametres" element={<SettingsPage />} />
                 </Route>
+                {/* The public website is a separate app (index.html -> src/site). */}
+                <Route path="*" element={<Navigate to="/admin" replace />} />
               </Routes>
             </Suspense>
           </BrowserRouter>
