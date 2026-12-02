@@ -1,67 +1,40 @@
 <!doctype html>
-<html lang="fr-MA">
+<html lang="fr-MA" class="no-js">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Création site web Maroc | MekWeb Agency</title>
-    <meta
-      name="description"
-      content="MekWeb Agency est une agence web au Maroc spécialisée dans la création de sites web professionnels, e-commerce et SEO."
-    />
-    <meta name="author" content="MekWeb" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Agence web à Rabat — Création de site internet au Maroc | MekWeb Agency</title>
+    <meta name="description" content="MekWeb Agency, agence web à Rabat : création de sites internet dès 2 300 DH, sites vitrines, e-commerce, applications sur mesure, CRM, SEO et automatisation IA au Maroc." />
+    <meta name="theme-color" content="#F4F2EC" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="/theme.js"></script>
     <link rel="canonical" href="https://www.mekwebagency.com/" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-
-    <meta
-      property="og:title"
-      content="Création site web Maroc | MekWeb Agency"
-    />
-    <meta
-      property="og:description"
-      content="Agence web au Maroc pour sites professionnels, e-commerce, SEO et sites web à Rabat."
-    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MekWeb Agency" />
     <meta property="og:locale" content="fr_MA" />
+    <meta property="og:title" content="Agence web à Rabat — Création de site internet au Maroc | MekWeb Agency" />
+    <meta property="og:description" content="Sites web, e-commerce, applications sur mesure, CRM et automatisation IA." />
+    <meta property="og:image" content="https://www.mekwebagency.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="MekWeb Agency — Création de sites web au Maroc"
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.mekwebagency.com/" />
-    <meta
-      property="og:image"
-      content="https://www.mekwebagency.com/og-image.jpg"
-    />
-
+    <meta name="geo.region" content="MA-RAB" />
+    <meta name="geo.placename" content="Rabat" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:image"
-      content="https://www.mekwebagency.com/og-image.jpg"
-    />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "MekWeb Agency Maroc",
-        "url": "https://www.mekwebagency.com/",
-        "telephone": "+212708465603",
-        "areaServed": "Morocco",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Rabat",
-          "addressCountry": "MA"
-        },
-        "description": "MekWeb Agency est une agence web au Maroc spécialisée dans la création de sites web professionnels, e-commerce et SEO."
-      }
-    </script>
+    <style>
+      /* Critical paint before CSS loads */
+      html { background: #f4f2ec; } html[data-theme="dark"] { background: #0b0b0d; }
+      /* Opening intro: dark cover until the intro component takes over (see public/theme.js) */
+      html.intro-pending { overflow: hidden; }
+      html.intro-pending:not(.intro-live) body::after { content: ""; position: fixed; inset: 0; z-index: 9999; background: #0b0b0d; }
+    </style>
   </head>
-
   <body>
+    <noscript>
+      <p style="padding:2rem;font-family:sans-serif">MekWeb Agency — agence digitale à Rabat. Contact : mekwebagency@gmail.com · WhatsApp +212 708 465 603</p>
+    </noscript>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/site/main.tsx"></script>
   </body>
 </html>
