@@ -27,6 +27,9 @@
       html { background: #f4f2ec; } html[data-theme="dark"] { background: #0b0b0d; }
       /* Opening intro: dark cover until the intro component takes over (see public/theme.js) */
       html.intro-pending { overflow: hidden; }
+      /* Scroll memory: stay invisible until the saved position is back, then fade in */
+      body { transition: opacity 0.35s ease; }
+      html.restoring body { opacity: 0; transition: none; }
       html.intro-pending:not(.intro-live) body::after { content: ""; position: fixed; inset: 0; z-index: 9999; background: #0b0b0d; }
     </style>
   </head>

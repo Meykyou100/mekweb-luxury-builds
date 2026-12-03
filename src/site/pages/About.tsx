@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { CtaBand, PageHero, SectionHead, Statement } from "@site/components/Blocks";
-import { business, process, values } from "@site/content/site";
+import { business, localSeo, process, values } from "@site/content/site";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
@@ -58,6 +58,30 @@ export default function About() {
                 <p>{v.text}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+      <section className="section section--ruled" aria-labelledby="local-title">
+        <div className="container grid-2" style={{ alignItems: "start" }}>
+          <div>
+            <p className="eyebrow" data-reveal>
+              Agence web au Maroc
+            </p>
+            <h2 id="local-title" className="local__title" data-reveal>
+              {localSeo.title}
+            </h2>
+          </div>
+          <div>
+            <div className="local__text" data-reveal>
+              {localSeo.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <ul className="local__tags" role="list" data-reveal>
+              {localSeo.keywords.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

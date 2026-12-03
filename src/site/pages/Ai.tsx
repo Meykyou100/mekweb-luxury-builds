@@ -4,6 +4,7 @@ import { Stage } from "@site/components/Stage";
 import { TLink } from "@site/components/Transition";
 import { Arrow } from "@site/components/Icons";
 import { aiSteps, aiUseCases } from "@site/content/site";
+import { WorkflowDemo } from "@site/components/WorkflowDemo";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
@@ -51,6 +52,15 @@ export default function Ai() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="section section--dark" style={{ paddingTop: 0 }} aria-labelledby="demo-title">
+        <div className="container">
+          <SectionHead eyebrow="Démonstration" title={<span id="demo-title">D’une demande à un client, sans ressaisie</span>} lead="Formulaire, qualification par l’IA, CRM, devis et relances : voici le parcours d’une demande automatisée." />
+          <div data-reveal>
+            <WorkflowDemo />
+          </div>
         </div>
       </section>
 

@@ -10,12 +10,29 @@
   r.style.colorScheme = t;
 })();
 
+/* Scroll memory: a refresh (or back navigation) mid-page returns to the same place, without the intro.
+   Restoration is done by src/lib/scrollMemory.ts once the page has rendered. */
+(function () {
+  try {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (!nav || (nav.type !== "reload" && nav.type !== "back_forward") || location.hash) return;
+    var o = JSON.parse(sessionStorage.getItem("mw-scroll") || "null");
+    if (!o || o.p !== location.pathname || !(o.y > 80)) return;
+    window.__mwRestore = o.y;
+    var root = document.documentElement;
+    root.classList.add("restoring");
+    setTimeout(function () { root.classList.remove("restoring"); }, 3000); // failsafe
+  } catch (e) {}
+})();
+
 /* Opening intro: on every full page load (incl. refresh, not in-app navigation), never with reduced motion or for bots/prerender. */
 (function () {
   try {
     var force = /[?&]intro\b/.test(location.search); // ?intro replays it (preview / testing)
     if (!force && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.webdriver)) return;
     if (/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)) return;
+    if (window.__mwRestore && !force) return; // landing mid-page: no intro
     var root = document.documentElement;
     root.classList.add("intro-pending");
     // Failsafe: if the app has not taken over within 5 s (JS error, very slow network),

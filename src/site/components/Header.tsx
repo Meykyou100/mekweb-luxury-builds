@@ -29,14 +29,19 @@ export function Header() {
   const burgerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+  // Lets sticky sub-navs (the /services category bar) sit under the header, or at the top when it hides.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-header-hidden", hidden && !open);
+  }, [hidden, open]);
 
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      // near the top the header is always visible (jumps to top, Home key, smooth-scroll end)
-      setHidden((h) => (y < 120 ? false : y > 400 && y > last + 2 ? true : y < last - 2 ? false : h));
+      // near the top the header is always visible (jumps to top, Home key, smooth-scroll end);
+      // big programmatic jumps (restored scroll, anchors) do not hide it
+      setHidden((h) => (y < 120 ? false : y > 400 && y > last + 2 && y - last < 300 ? true : y < last - 2 ? false : h));
       last = y;
     };
     onScroll();

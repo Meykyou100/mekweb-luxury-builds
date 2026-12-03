@@ -5,23 +5,25 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Stage } from "@site/components/Stage";
 import { MarkSvg } from "@site/components/MarkSvg";
 import { TLink } from "@site/components/Transition";
-import { Arrow, Check, WhatsApp } from "@site/components/Icons";
+import { Arrow, WhatsApp } from "@site/components/Icons";
 import { CtaBand, SectionHead } from "@site/components/Blocks";
-import { ProjectMedia } from "@site/components/CaseMedia";
-import { business, caseStudies, homeFaq, localSeo, process } from "@site/content/site";
-import { TechStack } from "@site/components/TechStack";
+import { ProjectCard } from "@site/components/ProjectCard";
+import { business, homeFaq, projects } from "@site/content/site";
 import { Faq } from "@site/components/Faq";
 import { GoogleRating } from "@site/components/GoogleRating";
 import { PricingPreview, ProofBar, ServiceOutcomes, SocialProof, WhyUs } from "@site/components/HomeSections";
-import { WorkflowDemo } from "@site/components/WorkflowDemo";
 import { photos } from "@site/content/photos";
-import { Img, PhotoBand } from "@site/components/Photo";
+import { Img } from "@site/components/Photo";
 import { faqLd, useJsonLd } from "@site/lib/schema";
 import { heroState } from "@site/three/heroState";
 import { introDone } from "@site/lib/intro";
 import { prefersReducedMotion } from "@site/lib/capabilities";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
+
+// The five questions that matter before contacting us; the rest live on /tarifs and /contact.
+const FAQ_KEYS = ["Combien coûte", "hébergement", "Combien de temps", "textes ni mes photos", "après la mise en ligne"];
+const faq = homeFaq.filter((f) => FAQ_KEYS.some((k) => f.q.includes(k)));
 
 export default function Home() {
   useSeo({
@@ -33,7 +35,7 @@ export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   useReveal(root);
-  useJsonLd("home-faq", faqLd(homeFaq));
+  useJsonLd("home-faq", faqLd(faq));
 
   // Pointer → 3D scene (no React re-render).
   useEffect(() => {
@@ -136,54 +138,12 @@ export default function Home() {
         <div className="container">
           <SectionHead
             eyebrow="Réalisations"
-            title={<span id="work-title">Notre savoir-faire, en production</span>}
-            lead="Nos propres outils, conçus et utilisés au quotidien. Les projets clients seront présentés ici avec l’accord de chacun."
+            title={<span id="work-title">Nos réalisations, en ligne</span>}
+            lead="Faites défiler le site directement dans la carte, puis cliquez pour le visiter."
           />
-          <div className="features">
-            {caseStudies.map((c, n) => (
-              <article key={c.slug} className={`feature${n % 2 ? " feature--alt" : ""}`} aria-labelledby={`feature-${c.slug}`}>
-                <TLink to={`/realisations/${c.slug}`} className="feature__media" aria-label={`Voir l’étude de cas : ${c.title}`} data-reveal>
-                  <ProjectMedia c={c} />
-                  {n === 0 && (
-                    <span className="feature__status">
-                      <i aria-hidden="true" /> En production
-                    </span>
-                  )}
-                </TLink>
-                <div className="feature__body">
-                  <div className="feature__intro" data-reveal>
-                    <p className="feature__meta">
-                      <span className="case__tag">{c.kind}</span>
-                      <span>{c.year}</span>
-                    </p>
-                    <h3 id={`feature-${c.slug}`}>{c.title}</h3>
-                    <p className="lead">{c.summary}</p>
-                    <div className="btn-row">
-                      <TLink to={`/realisations/${c.slug}`} className="btn btn--ghost">
-                        Voir l’étude de cas <Arrow />
-                      </TLink>
-                    </div>
-                  </div>
-                  <dl className="feature__facts" data-reveal>
-                    <div>
-                      <dt>Le besoin</dt>
-                      <dd>{c.challenge}</dd>
-                    </div>
-                    <div>
-                      <dt>Livrables</dt>
-                      <dd>
-                        <ul className="checklist" role="list">
-                          {c.solution.map((d) => (
-                            <li key={d}>
-                              <Check /> {d}
-                            </li>
-                          ))}
-                        </ul>
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              </article>
+          <div className="projects">
+            {projects.map((p) => (
+              <ProjectCard key={p.slug} p={p} />
             ))}
           </div>
         </div>
@@ -209,80 +169,14 @@ export default function Home() {
               </TLink>
             </div>
           </div>
-          <div data-reveal>
-            <WorkflowDemo />
-          </div>
         </div>
       </section>
 
       <WhyUs />
 
-      {/* ---------- Process ---------- */}
-      <section className="section section--ruled" aria-labelledby="process-title">
-        <div className="container">
-          <SectionHead eyebrow="Méthode" title={<span id="process-title">Un processus simple et transparent</span>} lead="Vous savez à chaque étape ce qui est fait, ce qui reste à faire et ce que cela coûte." />
-          <ol className="steps" role="list">
-            {process.map((p) => (
-              <li className="step" key={p.step} data-reveal>
-                <span className="step__n" aria-hidden="true">
-                  {p.step}
-                </span>
-                <div>
-                  <h3>{p.title}</h3>
-                  <p>{p.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       <SocialProof />
 
       <PricingPreview />
-
-      {/* ---------- Technologies ---------- */}
-      <section className="section section--ruled" aria-labelledby="tech-title">
-        <div className="container">
-          <SectionHead
-            eyebrow="Technologies"
-            title={<span id="tech-title">Des outils fiables, choisis pour durer</span>}
-            lead="Nous choisissons la technologie selon votre projet : rapide, sécurisée, maintenue et facile à faire évoluer."
-          />
-          <TechStack />
-        </div>
-      </section>
-
-      <PhotoBand photo={photos.band} eyebrow={`${business.city} · Maroc`} title="Des sites pensés au Maroc, conçus pour être vus partout." />
-
-      {/* ---------- Local SEO ---------- */}
-      <section className="section" aria-labelledby="local-title">
-        <div className={`container ${photos.studio.name ? "grid-2" : ""}`} style={{ alignItems: "center" }}>
-          <div>
-            <p className="eyebrow" data-reveal>
-              Agence web au Maroc
-            </p>
-            <h2 id="local-title" className="local__title" data-reveal>
-              {localSeo.title}
-            </h2>
-            <div className="local__text" data-reveal>
-              {localSeo.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <ul className="local__tags" role="list" data-reveal>
-              {localSeo.keywords.map((k) => (
-                <li key={k}>{k}</li>
-              ))}
-            </ul>
-          </div>
-          {photos.studio.name && (
-            <div className="local__photo" data-reveal>
-              <Img photo={photos.studio} sizes="(min-width: 900px) 50vw, 100vw" />
-            </div>
-          )}
-        </div>
-      </section>
 
       {/* ---------- FAQ ---------- */}
       <section className="section section--ruled" aria-labelledby="faq-home">
@@ -293,7 +187,7 @@ export default function Home() {
             lead="Prix, délais, contenus, suivi : tout ce qu’il faut savoir avant de démarrer."
             split={false}
           />
-          <Faq items={homeFaq} />
+          <Faq items={faq} />
         </div>
       </section>
 

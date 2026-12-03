@@ -321,59 +321,38 @@ export const aiSteps = [
   { title: "Suivi", text: "Nous ajustons selon l’usage réel et les retours de votre équipe." },
 ];
 
-export type CaseStudy = {
+export type Project = {
   slug: string;
   title: string;
-  kind: "Réalisation interne" | "Projet client";
+  kind: "Projet client";
+  sector: string;
+  location: string;
   year: string;
   summary: string;
-  challenge: string;
-  solution: string[];
-  stack: string[];
-  visual: "platform" | "site";
-  /** Real screenshots (desktop + phone) shown in device frames. Only of work we own or are allowed to show. */
-  shots?: { desktop: string; mobile: string };
+  /** What we built, as observed on the live site. */
+  highlights: string[];
+  /** Live site: the card opens it in a new tab. */
+  url: string;
+  domain: string;
+  /** Full-page capture of the live site, scrolled inside the card. */
+  shot: { src: string; width: number; height: number };
 };
 
-/**
- * Only real work. Client projects are added here once they are published with
- * the client's permission. The two entries below are MekWeb's own products.
- */
-export const caseStudies: CaseStudy[] = [
+/** Only real, live client work. */
+export const projects: Project[] = [
   {
-    slug: "plateforme-mekweb",
-    title: "Plateforme MekWeb — CRM et devis",
-    kind: "Réalisation interne",
+    slug: "mn-motors",
+    title: "MN MOTORS",
+    kind: "Projet client",
+    sector: "Concessionnaire de véhicules d’occasion",
+    location: "Belgique",
     year: "2026",
-    summary: "Notre propre plateforme de gestion : demandes de projet, clients, devis et documents PDF.",
-    challenge:
-      "Centraliser les demandes reçues depuis le site, les transformer en devis et suivre chaque client sans multiplier les outils.",
-    solution: [
-      "Formulaire de demande de projet structuré, protégé contre le spam",
-      "Espace d’administration sécurisé avec authentification",
-      "Création de devis versionnés et génération de PDF",
-      "Notifications par e-mail et base de données Supabase",
-    ],
-    stack: ["React", "TypeScript", "Supabase", "PDF", "E-mail transactionnel"],
-    visual: "platform",
-  },
-  {
-    slug: "site-mekweb-v2",
-    title: "MekWeb Agency — site V2",
-    kind: "Réalisation interne",
-    year: "2026",
-    summary: "Le site que vous visitez : expérience 3D temps réel, navigation simple et demande de devis intégrée.",
-    challenge:
-      "Montrer notre savoir-faire créatif et technique sans sacrifier la lisibilité, la vitesse ni l’accessibilité.",
-    solution: [
-      "Scène 3D originale, entièrement générée en code",
-      "Animations au défilement fluides et désactivées si l’utilisateur le souhaite",
-      "Version allégée automatique pour les appareils moins puissants",
-      "Formulaire de devis compatible avec notre plateforme existante",
-    ],
-    stack: ["React", "Three.js", "React Three Fiber", "GLSL", "GSAP", "Lenis"],
-    visual: "site",
-    shots: { desktop: "/work/site-v2-desktop.webp", mobile: "/work/site-v2-mobile.webp" },
+    summary:
+      "Site d’un concessionnaire spécialiste BMW, Mercedes-Benz et toutes marques : stock de véhicules avec recherche, vente et reprise, avis Google et informations légales, en quatre langues.",
+    highlights: ["Stock et recherche de véhicules", "Vente et reprise", "Avis Google", "FR · EN · NL · ES"],
+    url: "https://www.mynmotors.be/fr",
+    domain: "mynmotors.be",
+    shot: { src: "/work/mn-motors.webp", width: 1600, height: 10412 },
   },
 ];
 
