@@ -27,6 +27,8 @@ const ArrowUpRight = () => (
 /**
  * A live project: the full page of the site scrolls inside a browser window,
  * and a click anywhere in the window opens the real site in a new tab.
+ * The card is compact in the grid and grows over its neighbours on mouse hover
+ * (CSS: .pcard__card), revealing the summary, tags and link.
  */
 export function ProjectCard({
   p,
@@ -48,7 +50,7 @@ export function ProjectCard({
       const win = el.querySelector<HTMLElement>(".pcard__window")!;
       const img = el.querySelector<HTMLElement>(".pcard__viewport img")!;
       const view = el.querySelector<HTMLElement>(".pcard__viewport")!;
-      const info = el.querySelectorAll<HTMLElement>(".pcard__info > *");
+      const info = el.querySelectorAll<HTMLElement>(".pcard__meta, .pcard__title, .pcard__sector");
 
       // 1. The window lays down from a 3D tilt as it scrolls in; the site inside settles from a zoom.
       const enter = {
@@ -82,7 +84,8 @@ export function ProjectCard({
         duration: 0.9,
         ease: "expo.out",
         stagger: 0.07,
-        scrollTrigger: { trigger: el, start: "top 70%", once: true },
+        clearProps: "opacity,transform", // hand the hover reveal back to CSS
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
       });
 
       // 3. Once in view, the site scrolls a little by itself to show it can be scrolled.
@@ -111,7 +114,7 @@ export function ProjectCard({
         );
       ScrollTrigger.create({
         trigger: el,
-        start: "top 45%",
+        start: "top 60%",
         once: true,
         onEnter: () => !userTouched && view.scrollTop === 0 && peek.play(),
       });
@@ -133,8 +136,8 @@ export function ProjectCard({
         const b = win.getBoundingClientRect();
         const px = (e.clientX - b.left) / b.width;
         const py = (e.clientY - b.top) / b.height;
-        ry((px - 0.5) * 6);
-        rx((0.5 - py) * 5);
+        ry((px - 0.5) * 4);
+        rx((0.5 - py) * 3);
         win.style.setProperty("--gx", `${px * 100}%`);
         win.style.setProperty("--gy", `${py * 100}%`);
       };
@@ -156,75 +159,80 @@ export function ProjectCard({
 
   return (
     <article className="pcard" aria-labelledby={`p-${p.slug}`} ref={root}>
-      <div className="pcard__frame">
-        <a
-          className="pcard__window"
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Ouvrir le site ${p.title} (nouvel onglet)`}
-        >
-          <span className="pcard__bar" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <span className="pcard__url">{p.domain}</span>
-            <span className="pcard__open">
-              Visiter <ArrowUpRight />
+      <div className="pcard__card">
+        <div className="pcard__frame">
+          <a
+            className="pcard__window"
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Ouvrir le site ${p.title} (nouvel onglet)`}
+          >
+            <span className="pcard__bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span className="pcard__url">{p.domain}</span>
+              <span className="pcard__open">
+                Visiter <ArrowUpRight />
+              </span>
             </span>
-          </span>
-          {/* data-lenis-prevent: the wheel scrolls the site preview, not the page */}
-          <span
-            className="pcard__viewport"
-            data-lenis-prevent
-            onScroll={() =>
-              !scrolled && !autoScrolling.current && setScrolled(true)
-            }
-          >
-            <img
-              src={p.shot.src}
-              width={p.shot.width}
-              height={p.shot.height}
-              alt={`Page d’accueil du site ${p.title}`}
-              loading="lazy"
-              decoding="async"
-            />
-          </span>
-          <span className="pcard__glare" aria-hidden="true" />
-          <span
-            className={`pcard__hint${scrolled ? " is-gone" : ""}`}
-            aria-hidden="true"
-          >
-            <span className="pcard__mouse" /> Faites défiler le site
-          </span>
-        </a>
-      </div>
+            {/* data-lenis-prevent: the wheel scrolls the site preview, not the page */}
+            <span
+              className="pcard__viewport"
+              data-lenis-prevent
+              onScroll={() =>
+                !scrolled && !autoScrolling.current && setScrolled(true)
+              }
+            >
+              <img
+                src={p.shot.src}
+                width={p.shot.width}
+                height={p.shot.height}
+                alt={`Page d’accueil du site ${p.title}`}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span className="pcard__glare" aria-hidden="true" />
+            <span
+              className={`pcard__hint${scrolled ? " is-gone" : ""}`}
+              aria-hidden="true"
+            >
+              <span className="pcard__mouse" /> Faites défiler le site
+            </span>
+          </a>
+        </div>
 
-      <div className="pcard__info">
-        <p className="pcard__meta">
-          <span className="case__tag">{p.kind}</span>
-          <span>
-            {p.location} · {p.year}
-          </span>
-        </p>
-        <H id={`p-${p.slug}`} className="pcard__title">
-          {p.title}
-        </H>
-        <p className="pcard__sector">{p.sector}</p>
-        <p className="pcard__summary">{p.summary}</p>
-        <ul className="pcard__tags" role="list">
-          {p.highlights.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-        <a
-          className="pcard__link"
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Voir le site en ligne <ArrowUpRight />
-        </a>
+        <div className="pcard__info">
+          <p className="pcard__meta">
+            <span className="case__tag">{p.kind}</span>
+            <span>
+              {p.location} · {p.year}
+            </span>
+          </p>
+          <H id={`p-${p.slug}`} className="pcard__title">
+            {p.title}
+          </H>
+          <p className="pcard__sector">{p.sector}</p>
+          {/* Compact card: shown when the card grows on hover (always shown on touch screens). */}
+          <div className="pcard__more">
+            <p className="pcard__summary">{p.summary}</p>
+            <ul className="pcard__tags" role="list">
+              {p.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+            <a
+              className="pcard__link"
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir le site en ligne <ArrowUpRight />
+            </a>
+          </div>
+        </div>
       </div>
     </article>
   );

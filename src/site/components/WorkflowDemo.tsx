@@ -62,7 +62,7 @@ const STEPS: Step[] = [
           </div>
         </div>
         <ul className="wf-checks" role="list">
-          <li><Tick /> Budget compatible avec le pack Premium</li>
+          <li><Tick /> Budget compatible avec le Site d’entreprise</li>
           <li><Tick /> Besoin clair et délai réaliste</li>
           <li><Tick /> Coordonnées complètes et vérifiées</li>
         </ul>
@@ -86,7 +86,7 @@ const STEPS: Step[] = [
         <div className="wf-doc">
           <span className="wf-doc__icon" aria-hidden="true">PDF</span>
           <span className="wf-doc__txt">
-            <b>Devis D-0142 · Pack Premium</b>
+            <b>Devis D-0142 · Site d’entreprise</b>
             <span>Généré automatiquement · v1</span>
           </span>
           <span className="wf-doc__amt">5 000 DH</span>

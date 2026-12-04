@@ -12,6 +12,14 @@ export const WhatsApp = ({ size = 24 }: P) => (
   </svg>
 );
 
+export const Wallet = ({ size = 20 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3" />
+    <path d="M3 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3" />
+    <path d="M21 12v4h-4a2 2 0 0 1 0-4h4Z" />
+  </svg>
+);
+
 export const Check = ({ size = 16 }: P) => (
   <svg className="check" width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

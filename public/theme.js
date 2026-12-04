@@ -35,6 +35,15 @@
     if (window.__mwRestore && !force) return; // landing mid-page: no intro
     var root = document.documentElement;
     root.classList.add("intro-pending");
+    // Fetch the intro's images now, in parallel with the JS bundle (otherwise they are only
+    // requested once React has rendered the intro). Small files; only when the intro plays.
+    ["/brand/mekweb-mark-dark.png", "/brand/mekweb-wordmark-dark.png", "/photos/hero-desk-640.webp", "/photos/hero-desk-1280.webp"].forEach(function (href) {
+      var l = document.createElement("link");
+      l.rel = "preload";
+      l.as = "image";
+      l.href = href;
+      document.head.appendChild(l);
+    });
     // Failsafe: if the app has not taken over within 5 s (JS error, very slow network),
     // drop the dark cover so the page is never stuck behind it.
     setTimeout(function () {

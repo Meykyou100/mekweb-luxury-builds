@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { PageHero } from "@site/components/Blocks";
 import { TLink } from "@site/components/Transition";
 import { Arrow, WhatsApp } from "@site/components/Icons";
-import { business, services } from "@site/content/site";
+import { business, pricing, services } from "@site/content/site";
 import {
   budgets,
   checkOnline,
@@ -121,11 +121,12 @@ export default function Quote() {
     const type = params.get("type");
     const pack = params.get("pack");
     const svc = services.find((s) => s.id === params.get("service"));
+    const offer = pricing.websites.find((o) => o.id === params.get("offre"));
     return {
       ...defaultRequest,
       projectType: (projectTypes.some((p) => p.id === type) ? type : "") as ProjectRequest["projectType"],
-      packageId: pack === "essential" || pack === "business" ? pack : "",
-      notes: svc ? `Service souhaité : ${svc.title}` : "",
+      packageId: offer ? offer.packageId : pack === "essential" || pack === "business" ? pack : "",
+      notes: offer ? `Offre souhaitée : ${offer.name} (${offer.price})` : svc ? `Service souhaité : ${svc.title}` : "",
     };
   }, [params]);
 

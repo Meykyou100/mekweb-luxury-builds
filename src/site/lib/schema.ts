@@ -77,19 +77,29 @@ export const servicesLd = services.map((s) => ({
   url: `${brand.siteUrl}/services#${s.id}`,
 }));
 
+const digits = (price: string) => price.replace(/\D/g, "");
+const svcTitle = (id: string) => services.find((s) => s.id === id)?.title ?? id;
+
 export const pricingLd = {
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
-  name: "Tarifs création de site web",
-  itemListElement: pricing.packs
-    .filter((p) => /\d/.test(p.price))
-    .map((p) => ({
+  name: "Tarifs MekWeb Agency",
+  itemListElement: [
+    ...pricing.websites.map((o) => ({ name: o.name, description: o.summary, price: o.price, from: false, monthly: false })),
+    ...[...pricing.projects, ...pricing.monthly].map((r) => ({ name: svcTitle(r.service), description: r.detail, price: r.price, from: !!r.prefix, monthly: !!r.unit })),
+  ]
+    .filter((o) => /\d/.test(o.price))
+    .map((o) => ({
       "@type": "Offer",
-      name: `Pack ${p.name}`,
-      description: p.summary,
-      price: p.price.replace(/\D/g, ""),
+      name: o.name,
+      description: o.description,
+      price: digits(o.price),
       priceCurrency: "MAD",
-      priceSpecification: p.prefix ? { "@type": "PriceSpecification", minPrice: p.price.replace(/\D/g, ""), priceCurrency: "MAD" } : undefined,
+      priceSpecification: o.monthly
+        ? { "@type": "UnitPriceSpecification", price: digits(o.price), priceCurrency: "MAD", unitCode: "MON" }
+        : o.from
+          ? { "@type": "PriceSpecification", minPrice: digits(o.price), priceCurrency: "MAD" }
+          : undefined,
       seller: { "@id": ORG_ID },
     })),
 };

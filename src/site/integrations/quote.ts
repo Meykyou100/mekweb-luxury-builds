@@ -183,7 +183,7 @@ export function summaryLines(r: ProjectRequest): [string, string][] {
   return (
     [
       ["Projet", label(projectTypes, r.projectType)],
-      ["Pack", r.packageId === "essential" ? "Essentiel" : r.packageId === "business" ? "Premium" : ""],
+      ["Offre", r.packageId === "essential" ? "Site vitrine" : r.packageId === "business" ? "Site professionnel ou d’entreprise" : ""],
       ["Entreprise", r.businessName],
       ["Secteur", r.sector],
       ["Site actuel", r.existingWebsite],

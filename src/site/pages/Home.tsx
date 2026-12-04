@@ -21,8 +21,8 @@ import { prefersReducedMotion } from "@site/lib/capabilities";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
-// The five questions that matter before contacting us; the rest live on /tarifs and /contact.
-const FAQ_KEYS = ["Combien coûte", "hébergement", "Combien de temps", "textes ni mes photos", "après la mise en ligne"];
+// The questions that matter before contacting us; the rest live on /tarifs and /contact.
+const FAQ_KEYS = ["Combien coûte", "modalités de paiement", "hébergement", "Combien de temps", "textes ni mes photos", "après la mise en ligne"];
 const faq = homeFaq.filter((f) => FAQ_KEYS.some((k) => f.q.includes(k)));
 
 export default function Home() {
@@ -122,12 +122,12 @@ export default function Home() {
       <ProofBar />
 
       {/* ---------- Services, by business outcome ---------- */}
-      <section className="section" aria-labelledby="svc-title" data-zone="services">
+      <section className="section section--dark svc-band" aria-labelledby="svc-title" data-zone="services">
         <div className="container">
           <SectionHead
             eyebrow="Services"
             title={<span id="svc-title">Des solutions pensées pour vos résultats</span>}
-            lead="Neuf expertises, un seul interlocuteur. Choisissez ce que vous voulez obtenir : nous nous occupons de la technique."
+            lead="Neuf expertises, un seul interlocuteur. Choisissez un service pour voir ce qui est inclus, nous nous occupons de la technique."
           />
           <ServiceOutcomes />
         </div>
@@ -139,7 +139,7 @@ export default function Home() {
           <SectionHead
             eyebrow="Réalisations"
             title={<span id="work-title">Nos réalisations, en ligne</span>}
-            lead="Faites défiler le site directement dans la carte, puis cliquez pour le visiter."
+            lead="Survolez une carte pour l’agrandir, faites défiler le site, puis cliquez pour le visiter."
           />
           <div className="projects">
             {projects.map((p) => (

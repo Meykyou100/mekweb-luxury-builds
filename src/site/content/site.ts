@@ -255,51 +255,111 @@ export const process = [
 ];
 
 /**
- * Prices supplied by MekWeb: website packages range from 2 300 DH to 5 000 DH (Premium includes hosting + domain).
- * Pack contents are a proposal — validate them before going live.
+ * Prices set by MekWeb (2026-12-04). One price per service, no "packs".
+ * Website offers: what each level includes is a proposal to validate.
  */
+export type WebsiteOffer = {
+  id: "vitrine" | "professionnel" | "entreprise";
+  name: string;
+  price: string;
+  /** Short positioning line under the name. */
+  tagline: string;
+  summary: string;
+  /** Hosting + domain included. */
+  hosting: boolean;
+  highlight: boolean;
+  /** Values the existing quotation backend accepts. */
+  packageId: "essential" | "business";
+  projectType: "showcase" | "corporate";
+};
+
+export type ServiceRate = {
+  service: ServiceId;
+  /** "4 800 DH", or "Sur devis" when the price depends entirely on the project. */
+  price: string;
+  /** Shown before the price ("À partir de"). Empty for a fixed price or a quote. */
+  prefix: string;
+  /** "/ mois" for recurring services. */
+  unit: string;
+  detail: string;
+};
+
 export const pricing = {
   currencyNote: "Prix en dirhams marocains (DH). Pour les clients à l’international, le devis est établi dans la devise convenue ensemble.",
-  packs: [
+  websites: [
     {
-      id: "essentiel",
-      name: "Essentiel",
+      id: "vitrine",
+      name: "Site vitrine",
       price: "2 300 DH",
-      prefix: "à partir de",
-      summary: "Un site vitrine professionnel pour être présent en ligne rapidement.",
-      features: ["Site vitrine sur mesure", "Responsive mobile", "Formulaire de contact et WhatsApp", "Bases SEO", "Mise en ligne"],
-      /** Value sent to the existing quotation system (`packageId`). */
+      tagline: "Être présent en ligne",
+      summary: "Un site professionnel pour présenter votre activité et recevoir des demandes de contact.",
+      hosting: false,
+      highlight: false,
       packageId: "essential",
       projectType: "showcase",
-      highlight: false,
     },
     {
-      id: "premium",
-      name: "Premium",
-      price: "5 000 DH",
-      prefix: "",
-      summary: "Un site plus complet, plus de pages et des fonctionnalités avancées.",
-      features: ["Tout le pack Essentiel", "Hébergement inclus", "Nom de domaine inclus", "Plus de pages et de sections", "Animations et design avancé", "SEO et performance optimisés", "Fonctionnalités selon votre besoin"],
+      id: "professionnel",
+      name: "Site professionnel",
+      price: "4 000 DH",
+      tagline: "Le meilleur équilibre",
+      summary: "Un site plus complet, livré clé en main avec son nom de domaine et son hébergement.",
+      hosting: true,
+      highlight: true,
       packageId: "business",
       projectType: "corporate",
-      highlight: true,
     },
     {
-      id: "sur-mesure",
-      name: "Sur mesure",
-      price: "Sur devis",
-      prefix: "",
-      summary: "E-commerce, applications web, CRM et automatisation IA.",
-      features: ["Analyse détaillée du besoin", "Architecture adaptée", "Intégrations et automatisations", "Accompagnement dédié"],
-      packageId: "",
-      projectType: "webapp",
+      id: "entreprise",
+      name: "Site d’entreprise",
+      price: "5 000 DH",
+      tagline: "Une image haut de gamme",
+      summary: "Un design avancé et des fonctionnalités adaptées à votre activité, domaine et hébergement inclus.",
+      hosting: true,
       highlight: false,
+      packageId: "business",
+      projectType: "corporate",
     },
+  ] satisfies WebsiteOffer[],
+  /** Comparison table: which website offer includes what (order = websites order). */
+  compare: [
+    { label: "Design sur mesure, à votre image", in: [true, true, true] },
+    { label: "Adapté mobile, tablette et ordinateur", in: [true, true, true] },
+    { label: "Formulaire de contact et bouton WhatsApp", in: [true, true, true] },
+    { label: "Bases du référencement Google (SEO)", in: [true, true, true] },
+    { label: "Mise en ligne et prise en main", in: [true, true, true] },
+    { label: "Nom de domaine inclus", in: [false, true, true] },
+    { label: "Hébergement inclus", in: [false, true, true] },
+    { label: "Plus de pages et de sections", in: [false, true, true] },
+    { label: "SEO et performance optimisés", in: [false, true, true] },
+    { label: "Animations et design avancé", in: [false, false, true] },
+    { label: "Fonctionnalités selon votre besoin", in: [false, false, true] },
   ],
+  projects: [
+    { service: "ecommerce", price: "4 800 DH", prefix: "À partir de", unit: "", detail: "Catalogue, panier, commande et paiement." },
+    { service: "crm", price: "5 000 DH", prefix: "À partir de", unit: "", detail: "Clients, prospects et devis dans un seul outil." },
+    { service: "ia", price: "2 500 DH", prefix: "À partir de", unit: "", detail: "Assistants et automatisations pour gagner du temps." },
+    { service: "refonte", price: "Sur devis", prefix: "", unit: "", detail: "Selon l’état et la taille de votre site actuel." },
+    { service: "sur-mesure", price: "Sur devis", prefix: "", unit: "", detail: "Applications et plateformes conçues autour de votre métier." },
+  ] satisfies ServiceRate[],
+  monthly: [
+    { service: "seo", price: "1 500 DH", prefix: "", unit: "/ mois", detail: "Audit, vitesse, balises et recommandations de contenu." },
+    { service: "design-marketing", price: "2 000 DH", prefix: "", unit: "/ mois", detail: "Posts et carrousels Instagram, avec leurs textes." },
+    { service: "maintenance", price: "500 DH", prefix: "", unit: "/ mois", detail: "Mises à jour, sauvegardes, surveillance et support." },
+  ] satisfies ServiceRate[],
+  /** Payment flexibility: no fixed deposit, instalments by mutual agreement, always written in the quote. */
+  payment: {
+    cardNote: "Paiement en plusieurs fois possible",
+    title: "Des modalités de paiement flexibles",
+    text: "Lancez votre projet avec un acompte et réglez le montant restant selon un échéancier adapté à votre budget et à votre projet.",
+    points: ["Acompte personnalisé", "Paiement échelonné possible", "Conditions transparentes définies dans le devis"],
+  },
   faq: [
-    { q: "Comment est calculé le prix final ?", a: "Le prix dépend du nombre de pages, des fonctionnalités et des contenus à produire. Après un premier échange, nous vous envoyons un devis détaillé." },
+    { q: "Comment est calculé le prix final ?", a: "Les prix affichés correspondent à chaque offre. Pour les projets sur mesure, le prix dépend des fonctionnalités et des contenus à produire : après un premier échange, nous vous envoyons un devis détaillé." },
+    { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
+    { q: "Le nom de domaine et l’hébergement sont-ils inclus ?", a: "Oui, à partir du Site professionnel (4 000 DH) et pour le Site d’entreprise (5 000 DH). Pour le Site vitrine, nous les précisons dans le devis." },
+    { q: "La maintenance est-elle incluse ?", a: "La maintenance est proposée séparément, à 500 DH par mois : mises à jour, sauvegardes, surveillance et support." },
     { q: "Travaillez-vous avec des clients hors du Maroc ?", a: "Oui. Basés au Maroc, nous travaillons à distance avec des clients partout dans le monde. Le devis peut être établi dans votre devise." },
-    { q: "La maintenance est-elle incluse ?", a: "La maintenance est proposée séparément, selon vos besoins. Nous la précisons dans le devis." },
     { q: "Que dois-je préparer avant de demander un devis ?", a: "Une idée de vos objectifs, de vos pages et de vos contenus suffit. Nous vous aidons à préciser le reste." },
   ],
 };
@@ -324,7 +384,7 @@ export const aiSteps = [
 export type Project = {
   slug: string;
   title: string;
-  kind: "Projet client";
+  kind: "Projet client" | "Plateforme SaaS";
   sector: string;
   location: string;
   year: string;
@@ -354,6 +414,20 @@ export const projects: Project[] = [
     domain: "mynmotors.be",
     shot: { src: "/work/mn-motors.webp", width: 1600, height: 10412 },
   },
+  {
+    slug: "mekloc",
+    title: "MekLoc",
+    kind: "Plateforme SaaS",
+    sector: "Logiciel de gestion pour agences de location de voitures",
+    location: "Maroc",
+    year: "2026",
+    summary:
+      "Site et logiciel SaaS pour les agences de location de voitures : réservations et calendrier, flotte, clients, contrats PDF, paiements et cautions, entretiens, rapports et alertes, avec essai gratuit de 7 jours.",
+    highlights: ["Logiciel SaaS", "Contrats PDF", "Paiements et cautions", "Tarifs et essai gratuit"],
+    url: "https://mekloc.com/",
+    domain: "mekloc.com",
+    shot: { src: "/work/mekloc.webp", width: 1600, height: 8663 },
+  },
 ];
 
 export const values = [
@@ -365,13 +439,13 @@ export const values = [
 
 /* ------------------------------------------------------------------ */
 /* Conversion content (homepage). Every line is backed by a fact above: */
-/* prices, pack contents, process and values. Nothing invented.        */
+/* prices, offer contents, process and values. Nothing invented.       */
 /* ------------------------------------------------------------------ */
 
 /** Short trust points under the hero CTAs and in the proof bar. */
 export const proofPoints = [
   { title: "Tarifs affichés", text: "Sites vitrines dès 2 300 DH" },
-  { title: "Hébergement et domaine", text: "Inclus dans le pack Premium" },
+  { title: "Hébergement et domaine", text: "Inclus dès le Site professionnel" },
   { title: "Un seul interlocuteur", text: "Du premier échange à la mise en ligne" },
   { title: "Rabat · Maroc", text: "Clients au Maroc et à l’international" },
 ];
@@ -434,9 +508,10 @@ export const localSeo = {
 };
 
 export const homeFaq = [
+  { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
   {
     q: "Combien coûte la création d’un site web au Maroc ?",
-    a: "Chez MekWeb Agency, un site vitrine professionnel commence à 2 300 DH avec le pack Essentiel. Le pack Premium, à 5 000 DH, inclut l’hébergement et le nom de domaine. Les boutiques e-commerce, applications web, CRM et projets d’automatisation IA sont sur devis.",
+    a: "Chez MekWeb Agency, un site vitrine coûte 2 300 DH. Le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH) incluent le nom de domaine et l’hébergement. Une boutique e-commerce commence à 4 800 DH, un CRM à 5 000 DH et une automatisation IA à 2 500 DH.",
   },
   {
     q: "Où est située votre agence web ?",
@@ -444,7 +519,7 @@ export const homeFaq = [
   },
   {
     q: "L’hébergement et le nom de domaine sont-ils inclus ?",
-    a: "Oui, l’hébergement et le nom de domaine sont inclus dans le pack Premium. Pour les autres offres, nous les précisons dans le devis.",
+    a: "Oui, ils sont inclus dans le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH). Pour le Site vitrine, nous les précisons dans le devis.",
   },
   {
     q: "Mon site sera-t-il visible sur Google ?",

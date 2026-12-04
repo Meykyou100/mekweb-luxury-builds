@@ -1,13 +1,14 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { detectTier, type Tier } from "@site/lib/capabilities";
-import { introDone } from "@site/lib/intro";
+import { detectTier, quickTier, type Tier } from "@site/lib/capabilities";
+import { introGone } from "@site/lib/intro";
 
 /**
- * WebGL is never on the critical path: the 3D chunk (~220 KB gz) is requested only
- * after the opening intro has lifted and the main thread is idle, so it does not
- * compete with the hero text, fonts and images for bandwidth or CPU.
+ * WebGL is never on the critical path: the WebGL probe, the 3D chunk (~220 KB gz)
+ * and its shader compilation all wait until the opening intro has fully left the
+ * screen and the main thread is idle. (Measured: run during the intro, they froze
+ * its first frames and the curtain lift for up to ~0.8 s at 4× CPU slowdown.)
  */
-const glReady: Promise<void> = introDone.then(
+const glReady: Promise<void> = introGone.then(
   () =>
     new Promise<void>((r) => {
       if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 1500 });
@@ -34,22 +35,27 @@ class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode },
  */
 export function Stage({ scene, fallback, className }: { scene: "hero" | "neural"; fallback: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tier, setTier] = useState<Tier>("static");
+  // null until known: nothing is drawn, so a capable device never flashes the static fallback
+  const [tier, setTier] = useState<Tier | null>(null);
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    const t = detectTier();
-    setTier(t);
     const el = ref.current;
-    if (t === "static" || !el) return;
+    const quick = quickTier();
+    if (quick === "static" || !el) {
+      setTier("static");
+      return;
+    }
     let inView = false;
     let alive = true;
+    // the WebGL probe itself waits for the intro to be gone
+    glReady.then(() => alive && setTier(detectTier()));
     const update = () => setActive(inView && document.visibilityState === "visible");
     const io = new IntersectionObserver(
       ([e]) => {
         inView = e.isIntersecting;
-        if (inView) glReady.then(() => alive && setMounted(true));
+        if (inView) glReady.then(() => alive && detectTier() !== "static" && setMounted(true));
         update();
       },
       { rootMargin: "150px 0px" },
@@ -66,7 +72,7 @@ export function Stage({ scene, fallback, className }: { scene: "hero" | "neural"
   const Scene = scene === "hero" ? HeroScene : NeuralField;
   return (
     <div ref={ref} className={className}>
-      {tier === "static" ? (
+      {tier === null ? null : tier === "static" ? (
         fallback
       ) : !mounted ? null /* capable device: the 3D scene draws itself in; no static flash first */ : (
         <GLBoundary fallback={fallback}>

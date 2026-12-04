@@ -21,7 +21,9 @@ export function Faq({ items }: { items: FaqItem[] }) {
             <span className="faq__icon" aria-hidden="true" />
           </summary>
           <div className="faq__a">
-            <p>{f.a}</p>
+            {f.a.split("\n\n").map((para) => (
+              <p key={para.slice(0, 24)}>{para}</p>
+            ))}
           </div>
         </details>
       ))}
