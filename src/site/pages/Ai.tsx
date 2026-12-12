@@ -18,19 +18,19 @@ export default function Ai() {
   useReveal(root);
   return (
     <div ref={root}>
-      <section className="section--dark ai-band" style={{ minHeight: "100svh", paddingTop: "var(--header-h)" }} aria-labelledby="ai-h1">
+      <section className="section--dark ai-band ai-hero" aria-labelledby="ai-h1">
         <Stage scene="neural" className="ai-band__stage" fallback={null} />
         <div className="container ai-band__content">
           <p className="eyebrow" data-reveal>
             IA & Automatisation
           </p>
-          <h1 id="ai-h1" style={{ marginTop: "1.5rem", fontSize: "var(--fs-hero)", maxWidth: "10ch", lineHeight: 0.9 }}>
+          <h1 id="ai-h1">
             L’IA au service de <span className="yellow">votre métier.</span>
           </h1>
-          <p className="lead" style={{ marginTop: "2rem" }} data-reveal>
+          <p className="lead" data-reveal>
             Pas de gadget : nous partons de vos tâches quotidiennes pour construire des automatisations utiles, mesurables et faciles à utiliser.
           </p>
-          <div className="btn-row" style={{ marginTop: "2rem" }} data-reveal>
+          <div className="btn-row" data-reveal>
             <TLink to="/devis?type=other&service=ia" className="btn btn--yellow btn--lg">
               Démarrer mon projet <Arrow />
             </TLink>
