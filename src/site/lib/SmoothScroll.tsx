@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -24,7 +24,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     raf.current = (time: number) => l.raf(time * 1000);
     gsap.ticker.add(raf.current);
     gsap.ticker.lagSmoothing(0);
-    setLenis(l);
+    // A transition, so a prerendered page whose code is still loading stays on screen instead of being redrawn.
+    startTransition(() => setLenis(l));
     return () => {
       if (raf.current) gsap.ticker.remove(raf.current);
       l.destroy();
