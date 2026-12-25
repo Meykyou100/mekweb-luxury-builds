@@ -1,10 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   briefText,
-  checkOnline,
   defaultRequest,
   normalise,
-  submitQuote,
+  quoteRequest,
   validate,
   whatsappHref,
   type ProjectRequest,
@@ -23,11 +22,6 @@ const filled: ProjectRequest = {
   features: ["contact", "payments"],
   consent: true,
 };
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
 
 describe("validation", () => {
   it("requires a project type and an objective on step 0 (project)", () => {
@@ -61,27 +55,10 @@ describe("hand-off", () => {
   });
 });
 
-describe("online submission is never faked", () => {
-  it("is off without configuration and never calls fetch", async () => {
-    const f = vi.fn();
-    vi.stubGlobal("fetch", f);
-    expect(await checkOnline()).toBe(false);
-    await expect(submitQuote({ request: filled, challengeToken: "t", idempotencyKey: "k", honeypot: "" })).rejects.toThrow();
-    expect(f).not.toHaveBeenCalled();
-  });
-  it("rejects a response without a saved reference", async () => {
-    vi.stubEnv("VITE_QUOTE_API", "same-origin");
-    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "public-key");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ saved: false }), { status: 200 })));
-    await expect(submitQuote({ request: filled, challengeToken: "t", idempotencyKey: "k", honeypot: "" })).rejects.toThrow();
-  });
-  it("returns the server reference on real success", async () => {
-    vi.stubEnv("VITE_QUOTE_API", "same-origin");
-    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "public-key");
-    const f = vi.fn().mockResolvedValue(new Response(JSON.stringify({ saved: true, reference: "MW-1" }), { status: 201 }));
-    vi.stubGlobal("fetch", f);
-    await expect(submitQuote({ request: filled, challengeToken: "t", idempotencyKey: "k", honeypot: "" })).resolves.toEqual({ reference: "MW-1" });
-    expect(f.mock.calls[0][0]).toBe("/api/project-requests");
+describe("online request", () => {
+  it("carries the contact details and the readable summary", () => {
+    const q = quoteRequest(filled);
+    expect(q).toMatchObject({ kind: "devis", name: "Test Person", company: "Atelier Test", service: "Site vitrine", email: "test@example.com" });
+    expect(q.details).toContainEqual(["Entreprise", "Atelier Test"]);
   });
 });
-

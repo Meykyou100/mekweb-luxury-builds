@@ -27,8 +27,10 @@ export function Privacy() {
           <p>Nous collectons uniquement les données que vous nous transmettez volontairement :</p>
           <ul>
             <li>via le formulaire de demande de devis : nom, entreprise, e-mail, téléphone, ville, et les informations décrivant votre projet ;</li>
+            <li>via le formulaire de contact : nom, téléphone, e-mail, jour souhaité pour l’appel et votre message ;</li>
             <li>lorsque vous nous contactez par WhatsApp, e-mail, téléphone ou Instagram : les informations contenues dans vos messages.</li>
           </ul>
+          <p>Pour limiter les envois abusifs, une empreinte chiffrée de votre adresse IP peut être enregistrée avec votre demande. L’adresse elle-même n’est pas conservée.</p>
           <h2>Finalités</h2>
           <ul>
             <li>répondre à votre demande et vous recontacter ;</li>
@@ -41,7 +43,7 @@ export function Privacy() {
           <h2>Destinataires et sous-traitants</h2>
           <p>
             Les données sont destinées uniquement à {business.name}. Elles peuvent être hébergées ou traitées par des prestataires techniques nécessaires au fonctionnement du site
-            (hébergement, base de données, envoi d’e-mails, protection anti-spam), dans le cadre de leurs engagements de confidentialité.
+            (hébergement, base de données, envoi d’e-mails), dans le cadre de leurs engagements de confidentialité.
           </p>
           <h2>Durée de conservation</h2>
           <p>Les données sont conservées le temps nécessaire au traitement de votre demande et au suivi de la relation commerciale, puis supprimées ou archivées conformément aux obligations légales.</p>
@@ -56,8 +58,7 @@ export function Privacy() {
             Ce site n’utilise pas de cookies publicitaires.{" "}
             {analyticsEnabled
               ? "Une mesure d’audience respectueuse de la vie privée, sans cookies et sans données personnelles, nous aide à comprendre quelles pages sont utiles (statistiques agrégées et anonymes). Si votre navigateur envoie le signal « Do Not Track » ou « Global Privacy Control », aucune mesure n’est effectuée."
-              : "Aucune mesure d’audience n’est utilisée."}{" "}
-            Un service de vérification anti-spam peut être chargé sur la page de devis uniquement pour protéger le formulaire.
+              : "Aucune mesure d’audience n’est utilisée."}
           </p>
         </div>
       </section>

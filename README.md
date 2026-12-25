@@ -3,8 +3,8 @@
 Website of [MekWeb Agency](https://www.mekwebagency.com), a web agency in Rabat.
 Built with React, TypeScript and Vite, hosted on Vercel.
 
-The first private space (`/admin`), its API and its database schema were removed on 25 December 2026 to be
-rebuilt from scratch. The old code stays in the Git history, up to commit `ae05844`.
+The private admin (`/admin`: requests and quotes) and its setup are described in [docs/ADMIN.md](docs/ADMIN.md).
+The first version was removed on 25 December 2026; its code is in the Git history up to `ae05844`.
 
 ## Set up a computer
 

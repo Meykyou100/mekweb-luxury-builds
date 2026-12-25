@@ -1,17 +1,9 @@
 /**
- * Quote requests. The first backend was removed to be rebuilt (last version in the
- * Git history: server/router.ts at commit ae05844), so requests currently go through
- * WhatsApp / e-mail. This file never contains credentials: a backend must run
- * same-origin and protect itself with Cloudflare Turnstile, rate-limiting and
- * server-side validation.
- *
- * Online submission is only offered when BOTH are true:
- *   1. VITE_QUOTE_API === "same-origin" (the site is deployed next to the API)
- *   2. GET /api/public/config answers { requestsEnabled: true }
- * Otherwise the form hands the brief off to WhatsApp / e-mail. No success is
- * ever shown unless the server returned { saved: true, reference }.
+ * Quote requests: the questions, the checks and the summary. They are saved online when
+ * the database is connected (see requests.ts), otherwise sent on WhatsApp / by e-mail.
  */
 import { business } from "../content/site";
+import type { OnlineRequest } from "./requests";
 
 export const projectTypes = [
   { id: "showcase", label: "Site vitrine", description: "Présenter votre activité et faciliter le contact." },
@@ -145,7 +137,7 @@ export const defaultRequest: ProjectRequest = {
 export type Errors = Partial<Record<keyof ProjectRequest, string>>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Quote steps shown to the visitor. Every backend field is still sent (defaults for optional ones). */
+/** Quote steps shown to the visitor. */
 export const QUOTE_STEPS = ["Votre projet", "Vos coordonnées"] as const;
 
 /** Client-side checks per step (the server re-validates everything). Step 0 = project, step 1 = contact. */
@@ -211,65 +203,19 @@ export const mailtoHref = (r: ProjectRequest) =>
   `mailto:${business.email}?subject=${encodeURIComponent(`Demande de devis — ${r.businessName || r.fullName}`)}&body=${encodeURIComponent(briefText(r))}`;
 
 /* ------------------------------------------------------------------ */
-/* Online submission (existing backend)                               */
+/* Online submission (api/requests.ts)                                */
 /* ------------------------------------------------------------------ */
 
-export class QuoteError extends Error {
-  constructor(message: string, public fields: { path: string; message: string }[] = []) {
-    super(message);
-  }
-}
-
-export const onlineConfigured = () => import.meta.env.VITE_QUOTE_API === "same-origin" && Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
-
-/** Asks the backend whether it accepts requests. Any failure → false (hand-off mode). */
-export async function checkOnline(signal?: AbortSignal): Promise<boolean> {
-  if (!onlineConfigured()) return false;
-  try {
-    const res = await fetch("/api/public/config", { credentials: "same-origin", signal });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { requestsEnabled?: boolean };
-    return data.requestsEnabled === true;
-  } catch {
-    return false;
-  }
-}
-
-export async function submitQuote(input: {
-  request: ProjectRequest;
-  challengeToken: string;
-  idempotencyKey: string;
-  honeypot: string;
-}): Promise<{ reference: string }> {
-  if (!onlineConfigured()) throw new QuoteError("L’envoi en ligne n’est pas disponible.");
-  const res = await fetch("/api/project-requests", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      request: normalise(input.request),
-      idempotencyKey: input.idempotencyKey,
-      challengeToken: input.challengeToken,
-      website: input.honeypot,
-      documentIds: [],
-    }),
-  });
-  let data: { saved?: boolean; reference?: string; message?: string; fields?: { path: string; message: string }[] } = {};
-  try {
-    data = await res.json();
-  } catch {
-    /* non-JSON error page */
-  }
-  if (!res.ok) throw new QuoteError(data.message || "L’envoi a échoué. Réessayez ou contactez-nous sur WhatsApp.", data.fields ?? []);
-  if (!data.saved || !data.reference) throw new QuoteError("La confirmation d’enregistrement est indisponible. Contactez-nous sur WhatsApp.");
-  return { reference: data.reference };
-}
-
-export function newIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  // RFC4122 v4 fallback
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-  });
+export function quoteRequest(input: ProjectRequest): OnlineRequest {
+  const r = normalise(input);
+  return {
+    kind: "devis",
+    name: r.fullName.trim(),
+    phone: r.phone.trim(),
+    email: r.email.trim(),
+    company: r.businessName.trim(),
+    service: label(projectTypes, r.projectType),
+    message: r.objective.trim(),
+    details: summaryLines(r),
+  };
 }

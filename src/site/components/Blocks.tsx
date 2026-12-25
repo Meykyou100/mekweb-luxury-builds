@@ -130,11 +130,11 @@ export function CtaBand({
 }
 
 export function WhatsAppFab() {
-  // On the quote page the form has its own WhatsApp option; on phones the floating
-  // button would cover the form's buttons, so it steps aside there.
+  // The quote and contact forms have their own WhatsApp button; on phones the floating
+  // one would cover their fields, so it steps aside there.
   const { pathname } = useLocation();
   return (
-    <a className={`wa-fab${pathname === "/devis" ? " wa-fab--quiet" : ""}`} href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" aria-label="Écrire à MekWeb Agency sur WhatsApp">
+    <a className={`wa-fab${["/devis", "/contact"].includes(pathname) ? " wa-fab--quiet" : ""}`} href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" aria-label="Écrire à MekWeb Agency sur WhatsApp">
       <WhatsApp size={26} />
     </a>
   );

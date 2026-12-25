@@ -6,19 +6,16 @@ import { Arrow, WhatsApp } from "@site/components/Icons";
 import { business, pricing, services } from "@site/content/site";
 import {
   budgets,
-  checkOnline,
   contactMethods,
   defaultRequest,
   languages,
   mailtoHref,
-  newIdempotencyKey,
   normalise,
   pagesOptions,
   projectTypes,
-  QuoteError,
+  quoteRequest,
   readiness,
   relevantFeatures,
-  submitQuote,
   summaryLines,
   urgencies,
   validate,
@@ -27,7 +24,7 @@ import {
   type Errors,
   type ProjectRequest,
 } from "@site/integrations/quote";
-import { Turnstile } from "@site/integrations/Turnstile";
+import { newRequestKey, RequestError, requestsEnabled, sendRequest } from "@site/integrations/requests";
 import { useLenis } from "@site/lib/SmoothScroll";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
@@ -134,20 +131,18 @@ export default function Quote() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [online, setOnline] = useState<boolean | null>(null);
-  const [token, setToken] = useState("");
-  const [resetKey, setResetKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [handedOff, setHandedOff] = useState<"" | "whatsapp" | "email">("");
   const [moreProject, setMoreProject] = useState(false);
   const [moreContact, setMoreContact] = useState(false);
-  const key = useRef(newIdempotencyKey());
+  const key = useRef(newRequestKey());
   const honeypot = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const ac = new AbortController();
-    checkOnline(ac.signal).then(setOnline);
+    requestsEnabled(ac.signal).then((ok) => !ac.signal.aborted && setOnline(ok));
     return () => ac.abort();
   }, []);
 
@@ -192,20 +187,13 @@ export default function Quote() {
     setBusy(true);
     setMessage("");
     try {
-      const res = await submitQuote({ request: r, challengeToken: token, idempotencyKey: key.current, honeypot: honeypot.current?.value ?? "" });
+      const res = await sendRequest(quoteRequest(r), key.current, honeypot.current?.value ?? "");
       setReference(res.reference);
       track("Devis envoyé", { type: clean.projectType, pack: clean.packageId || "aucun" });
       setR(defaultRequest);
       toTop();
     } catch (e) {
-      const err = e instanceof QuoteError ? e : new QuoteError("L’envoi a échoué.");
-      setMessage(err.message);
-      if (err.fields.length) {
-        const fe: Errors = {};
-        err.fields.forEach((f) => (fe[f.path.replace(/^request\./, "") as K] = f.message));
-        setErrors(fe);
-      }
-      setResetKey((n) => n + 1);
+      setMessage(e instanceof RequestError ? e.message : "L’envoi a échoué. Réessayez.");
     } finally {
       setBusy(false);
     }
@@ -441,10 +429,8 @@ export default function Quote() {
                     {online === null && <p className="muted">Vérification des options d’envoi…</p>}
                     {online === true && (
                       <div className="field">
-                        <Turnstile onToken={setToken} resetKey={resetKey} />
-                        {!token && <p className="muted form-hint">Vérification anti-spam en cours : le bouton s’active automatiquement.</p>}
                         <div className="btn-row">
-                          <button type="button" className="btn btn--lg" onClick={submit} disabled={busy || !token}>
+                          <button type="button" className="btn btn--lg" onClick={submit} disabled={busy}>
                             {busy ? "Envoi en cours…" : "Envoyer ma demande"} <Arrow />
                           </button>
                         </div>

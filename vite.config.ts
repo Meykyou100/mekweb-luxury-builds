@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, "index.html"),
+        admin: path.resolve(__dirname, "admin.html"),
       },
       output: {
         manualChunks: (id) => (/node_modules[\\/](gsap|@gsap|lenis)[\\/]/.test(id) ? "motion" : undefined),
