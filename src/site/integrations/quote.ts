@@ -1,9 +1,9 @@
 /**
- * Adapter for the EXISTING MekWeb quotation backend (production repo:
- * shared/schemas.ts → requestFields / submitSchema, server/router.ts →
- * POST /api/project-requests). This file never contains credentials: the
- * backend runs same-origin and protects itself with Cloudflare Turnstile,
- * rate-limiting and server-side validation.
+ * Quote requests. The first backend was removed to be rebuilt (last version in the
+ * Git history: server/router.ts at commit ae05844), so requests currently go through
+ * WhatsApp / e-mail. This file never contains credentials: a backend must run
+ * same-origin and protect itself with Cloudflare Turnstile, rate-limiting and
+ * server-side validation.
  *
  * Online submission is only offered when BOTH are true:
  *   1. VITE_QUOTE_API === "same-origin" (the site is deployed next to the API)

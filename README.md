@@ -1,7 +1,10 @@
 # MekWeb Agency
 
-Website, quotation system and CRM of [MekWeb Agency](https://www.mekwebagency.com), a web agency in Rabat.
-Built with React, TypeScript and Vite, with a Supabase backend and hosting on Vercel.
+Website of [MekWeb Agency](https://www.mekwebagency.com), a web agency in Rabat.
+Built with React, TypeScript and Vite, hosted on Vercel.
+
+The first private space (`/admin`), its API and its database schema were removed on 25 December 2026 to be
+rebuilt from scratch. The old code stays in the Git history, up to commit `ae05844`.
 
 ## Set up a computer
 
@@ -14,9 +17,8 @@ npm ci
 npm run dev        # http://localhost:8080
 ```
 
-The public website runs without any configuration. For the CRM or the API, copy `.env.example`
-to `.env.local`, fill it in, and run `npm run dev:api` in a second terminal.
-`.env.local` is never committed, so copy it between computers yourself, through a secure channel.
+The website runs without any configuration. Optional settings are listed in `.env.example`;
+put them in `.env.local`, which is never committed.
 
 ## Working from two computers
 
@@ -55,13 +57,10 @@ To undo a release, use **Instant Rollback** in Vercel.
 | Folder | Content |
 | --- | --- |
 | `src/site/` | Public website: pages, components, content, styles, 3D scenes |
-| `src/pages/admin/`, `src/components/` | Private CRM (`/admin`) and shared UI |
-| `server/`, `api/` | Quotation and CRM API, and its Vercel entry point |
-| `shared/` | Code used by both the browser and the server |
-| `supabase/` | Database migrations |
+| `supabase/` | Optional newsletter table |
 | `public/` | Images, logos and other static files |
 | `scripts/` | Build step that writes one HTML file per page |
-| `docs/` | Operations and setup guides |
+| `docs/` | Setup guides |
 | `.agents/` | Instructions for AI coding assistants |
 
 Website texts, services and prices are in `src/site/content/site.ts`.
@@ -71,6 +70,4 @@ can read them without JavaScript. To add a page: add its route in `src/site/App.
 
 ## Documentation
 
-- [Platform operations](docs/PLATFORM-OPERATIONS.md): read before configuring or releasing the backend
-- [Supabase migration review](docs/SUPABASE-MIGRATION-REVIEW.md)
 - [Newsletter setup](docs/NEWSLETTER-SETUP.md): optional, not currently used by the website
