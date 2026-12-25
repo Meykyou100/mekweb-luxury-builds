@@ -6,27 +6,20 @@ Until the database is connected, `/admin` says so and the public forms send thro
 
 ## Connect it (once)
 
-1. **Supabase** (free plan): create a project, open *SQL Editor*, paste `supabase/schema.sql`, run it.
-2. *Authentication → Users → Add user*: your e-mail and a strong password. Then, in *SQL Editor*, with the same e-mail:
+1. **Supabase** → the project → *SQL Editor*: paste `supabase/schema.sql`, run it. All its names start with `site_`, so older tables stay as they are.
+2. *Authentication → Users → Add user*: your e-mail and a strong password (skip this if the account already exists). Then, in *SQL Editor*, with the same e-mail:
    ```sql
-   insert into public.admins select id from auth.users where email = 'YOUR-EMAIL';
+   insert into public.site_admins select id from auth.users where email = 'YOUR-EMAIL';
    ```
 3. *Authentication → Sign In / Providers*: turn off "Allow new users to sign up".
-4. **Resend** (optional, free plan): create an API key to receive an e-mail for each request. Sign up with the address that must receive them: without a verified domain, Resend only writes to that address.
-5. **Vercel** → project → *Settings → Environment Variables* (Production):
+4. **Vercel** → project → *Settings → Environment Variables* (Production): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (the secret one **never** goes in a file, a message or a `VITE_` variable). Publish again after changing one.
+5. **Resend** (optional): `RESEND_API_KEY` and `NOTIFY_EMAIL` send an e-mail for each request. Without a verified domain, Resend only writes to the address of its own account.
 
-   | Name | Value |
-   |---|---|
-   | `VITE_SUPABASE_URL` | Project URL |
-   | `VITE_SUPABASE_ANON_KEY` | publishable (or anon) key |
-   | `SUPABASE_SERVICE_ROLE_KEY` | secret (or service_role) key. **Never** in a file, a message or a `VITE_` variable |
-   | `RESEND_API_KEY`, `NOTIFY_EMAIL` | optional |
-
-6. Publish again: the `VITE_` values are written into the site while it is built.
+On the free plan, Supabase pauses a project after a week without activity, and allows two running projects per person. A daily visit (`crons` in `vercel.json`) keeps this one active. If it is paused anyway, the forms go back to WhatsApp / e-mail by themselves; open the Supabase dashboard to wake it up.
 
 ## How it is protected
 
-- The database gives nothing to visitors. Only accounts in `public.admins` can read or change requests and quotes.
+- The database gives nothing to visitors. Only accounts in `public.site_admins` can read or change requests and quotes.
 - `api/requests.ts` checks every field, accepts only this website, ignores robots that fill the hidden field, and stops after 5 requests per hour from one connection (it stores a hash, not the IP address).
 
 ## Change things

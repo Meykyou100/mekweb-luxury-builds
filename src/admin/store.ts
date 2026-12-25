@@ -64,7 +64,7 @@ function supabaseStore(db: SupabaseClient): Store {
     if (error) throw new Error(error.message);
     return data;
   };
-  const isAdmin = async () => check(await db.rpc("is_admin")) === true;
+  const isAdmin = async () => check(await db.rpc("is_site_admin")) === true;
   return {
     async session() {
       const { data } = await db.auth.getSession();
@@ -79,22 +79,22 @@ function supabaseStore(db: SupabaseClient): Store {
       }
     },
     signOut: async () => void (await db.auth.signOut({ scope: "local" })),
-    requests: async () => check(await db.from("requests").select(REQUEST).order("created_at", { ascending: false }).limit(1000)) as unknown as Request[],
-    updateRequest: async (id, patch) => void check(await db.from("requests").update(patch).eq("id", id).select("id").single()),
-    deleteRequest: async (id) => void check(await db.from("requests").delete().eq("id", id)),
-    quotes: async () => check(await db.from("quotes").select(QUOTE).order("created_at", { ascending: false }).limit(1000)) as unknown as Quote[],
+    requests: async () => check(await db.from("site_requests").select(REQUEST).order("created_at", { ascending: false }).limit(1000)) as unknown as Request[],
+    updateRequest: async (id, patch) => void check(await db.from("site_requests").update(patch).eq("id", id).select("id").single()),
+    deleteRequest: async (id) => void check(await db.from("site_requests").delete().eq("id", id)),
+    quotes: async () => check(await db.from("site_quotes").select(QUOTE).order("created_at", { ascending: false }).limit(1000)) as unknown as Quote[],
     async saveQuote({ id, number: _number, ...values }) {
-      const query = id ? db.from("quotes").update(values).eq("id", id) : db.from("quotes").insert(values);
+      const query = id ? db.from("site_quotes").update(values).eq("id", id) : db.from("site_quotes").insert(values);
       return check(await query.select(QUOTE).single()) as unknown as Quote;
     },
-    deleteQuote: async (id) => void check(await db.from("quotes").delete().eq("id", id)),
+    deleteQuote: async (id) => void check(await db.from("site_quotes").delete().eq("id", id)),
   };
 }
 
 /** null while the database is not connected. The demo (invented data, nothing saved) exists only in local development. */
 export async function openStore(): Promise<Store | null> {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const res = await fetch("/api/requests", { credentials: "same-origin" });
+  const { url, key } = (await res.json().catch(() => ({}))) as { url?: string; key?: string };
   if (url && key) return supabaseStore(createClient(url, key));
   if (import.meta.env.DEV) return (await import("./demo")).demoStore();
   return null;

@@ -2,24 +2,26 @@
  * Saves the requests of /contact and /devis, then warns the agency by e-mail.
  *
  * GET  → { enabled } : the forms ask this first and use WhatsApp / e-mail when it is false.
+ *        /admin also reads { url, key } here: both are public by design (the publishable
+ *        key opens nothing by itself, the database decides who can read).
  * POST → { saved: true, reference }
  *
  * Server variables (Vercel → Settings → Environment Variables), never in the code:
- *   VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   required
- *   RESEND_API_KEY, NOTIFY_EMAIL                   optional, for the e-mail
+ *   SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY   required
+ *   RESEND_API_KEY, NOTIFY_EMAIL                                 optional, for the e-mail
  */
 import { createHash } from "node:crypto";
 
 const MAX_PER_HOUR = 5;
 const env = (name: string) => process.env[name]?.trim() ?? "";
-const configured = () => Boolean(env("VITE_SUPABASE_URL") && env("SUPABASE_SERVICE_ROLE_KEY"));
+const configured = () => Boolean(env("SUPABASE_URL") && env("SUPABASE_SECRET_KEY"));
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const refuse = (message: string, status: number) => json({ saved: false, message }, status);
 
 function database(path: string, init: RequestInit = {}, prefer = "") {
-  const key = env("SUPABASE_SERVICE_ROLE_KEY");
-  return fetch(`${env("VITE_SUPABASE_URL").replace(/\/$/, "")}/rest/v1/${path}`, {
+  const key = env("SUPABASE_SECRET_KEY");
+  return fetch(`${env("SUPABASE_URL").replace(/\/$/, "")}/rest/v1/${path}`, {
     ...init,
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -101,8 +103,11 @@ async function notify(row: Record<string, unknown>, reference: string) {
   }
 }
 
-export function GET() {
-  return json({ enabled: configured() });
+export async function GET() {
+  if (!configured() || !env("SUPABASE_PUBLISHABLE_KEY")) return json({ enabled: false });
+  // A paused or empty database must not take requests: ask it before saying yes.
+  const ready = await database("site_requests?select=id&limit=1").then((r) => r.ok, () => false);
+  return json(ready ? { enabled: true, url: env("SUPABASE_URL"), key: env("SUPABASE_PUBLISHABLE_KEY") } : { enabled: false });
 }
 
 export async function POST(request: Request) {
@@ -127,18 +132,18 @@ export async function POST(request: Request) {
 
   try {
     const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
-    row.ip_hash = createHash("sha256").update(`${ip}|${env("SUPABASE_SERVICE_ROLE_KEY")}`).digest("hex").slice(0, 32);
-    const saved = (key: unknown) => database(`requests?select=reference&key=eq.${key}`).then((r) => rows<{ reference: string }>(r));
+    row.ip_hash = createHash("sha256").update(`${ip}|${env("SUPABASE_SECRET_KEY")}`).digest("hex").slice(0, 32);
+    const saved = (key: unknown) => database(`site_requests?select=reference&key=eq.${key}`).then((r) => rows<{ reference: string }>(r));
 
     const [already] = await saved(row.key);
     if (already) return json({ saved: true, reference: already.reference });
 
     const since = encodeURIComponent(new Date(Date.now() - 3_600_000).toISOString());
-    const recent = await rows(await database(`requests?select=id&ip_hash=eq.${row.ip_hash}&created_at=gte.${since}&limit=${MAX_PER_HOUR}`));
+    const recent = await rows(await database(`site_requests?select=id&ip_hash=eq.${row.ip_hash}&created_at=gte.${since}&limit=${MAX_PER_HOUR}`));
     if (recent.length >= MAX_PER_HOUR) return refuse("Vous avez déjà envoyé plusieurs demandes. Écrivez-nous plutôt sur WhatsApp.", 429);
 
     const [created] = await rows<{ reference: string }>(
-      await database("requests?on_conflict=key&select=reference", { method: "POST", body: JSON.stringify(row) }, "return=representation,resolution=ignore-duplicates"),
+      await database("site_requests?on_conflict=key&select=reference", { method: "POST", body: JSON.stringify(row) }, "return=representation,resolution=ignore-duplicates"),
     );
     if (created) await notify(row, created.reference);
     const reference = created?.reference ?? (await saved(row.key))[0]?.reference; // the same form arrived twice at once

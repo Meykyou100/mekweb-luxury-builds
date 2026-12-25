@@ -58,8 +58,8 @@ describe("api/requests", () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date("2026-12-25T10:00:00Z"), toFake: ["Date"] });
-    vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_test");
+    vi.stubEnv("SUPABASE_URL", "https://test.supabase.co");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_test");
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("NOTIFY_EMAIL", "owner@example.com");
     db = { rows: [], mails: [], failing: false };
@@ -73,15 +73,20 @@ describe("api/requests", () => {
         db.rows.push(row);
         return Response.json([{ reference: row.reference }], { status: 201 });
       }
+      if (!q.has("key") && !q.has("ip_hash")) return Response.json([]); // the "are you there" question
       const [col, value] = q.has("key") ? ["key", q.get("key")!.slice(3)] : ["ip_hash", q.get("ip_hash")!.slice(3)];
       return Response.json(db.rows.filter((r) => r[col] === value));
     });
   });
 
   it("is off until the database is connected", async () => {
-    expect(await GET().json()).toEqual({ enabled: true });
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
-    expect(await GET().json()).toEqual({ enabled: false });
+    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+    const on = await (await GET()).json();
+    expect(on).toEqual({ enabled: true, url: "https://test.supabase.co", key: "sb_publishable_test" }); // never the secret key
+    db.failing = true; // paused, or the tables are missing
+    expect(await (await GET()).json()).toEqual({ enabled: false });
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+    expect(await (await GET()).json()).toEqual({ enabled: false });
     expect((await post(payload())).status).toBe(503);
   });
   it("saves a call, warns by e-mail and never stores the IP address", async () => {
