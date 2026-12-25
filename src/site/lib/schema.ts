@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { brand } from "@site/config/brand";
 import { business, pricing, services } from "@site/content/site";
+import { prerendered } from "./prerendered";
 
 /**
  * schema.org structured data (JSON-LD). Only facts present in src/content/site.ts:
@@ -107,6 +108,7 @@ export const pricingLd = {
 /** Injects one or more JSON-LD blocks for the current page (removed on unmount). */
 export function useJsonLd(id: string, data: object | object[]) {
   const json = JSON.stringify(data);
+  if (import.meta.env.SSR) prerendered.jsonLd.set(id, json);
   useEffect(() => {
     // Replace any copy left by the prerendered HTML.
     document.head.querySelectorAll(`script[data-ld="${id}"]`).forEach((n) => n.remove());

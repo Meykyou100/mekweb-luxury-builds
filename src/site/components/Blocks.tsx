@@ -115,7 +115,7 @@ export function CtaBand({
             )}
           </div>
           <p className="cta-band__contact">
-            <a href={business.whatsapp} target="_blank" rel="noopener noreferrer" className="cta-band__wa">
+            <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" className="cta-band__wa">
               <WhatsApp size={16} /> WhatsApp
             </a>
             <span aria-hidden="true"> · </span>
@@ -134,7 +134,7 @@ export function WhatsAppFab() {
   // button would cover the form's buttons, so it steps aside there.
   const { pathname } = useLocation();
   return (
-    <a className={`wa-fab${pathname === "/devis" ? " wa-fab--quiet" : ""}`} href={business.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Écrire à MekWeb Agency sur WhatsApp">
+    <a className={`wa-fab${pathname === "/devis" ? " wa-fab--quiet" : ""}`} href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" aria-label="Écrire à MekWeb Agency sur WhatsApp">
       <WhatsApp size={26} />
     </a>
   );

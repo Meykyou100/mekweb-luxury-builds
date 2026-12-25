@@ -58,8 +58,13 @@ function decoded(imgs: HTMLImageElement[], max: number) {
 }
 
 export function Intro() {
-  const [active, setActive] = useState(introPending);
+  // Starts empty, like the prerendered HTML, then mounts before the first paint.
+  const [active, setActive] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (introPending()) setActive(true);
+  }, []);
 
   useLayoutEffect(() => {
     if (!active || !root.current) return;

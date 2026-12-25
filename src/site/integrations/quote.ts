@@ -46,7 +46,6 @@ export function relevantFeatures(type: string) {
 }
 
 export const budgets = [
-  { id: "under-1500", label: "Moins de 1 500 DH" },
   { id: "1500-2500", label: "1 500 – 2 500 DH" },
   { id: "2500-5000", label: "2 500 – 5 000 DH" },
   { id: "5000-10000", label: "5 000 – 10 000 DH" },

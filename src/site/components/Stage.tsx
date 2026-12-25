@@ -11,6 +11,7 @@ import { introGone } from "@site/lib/intro";
 const glReady: Promise<void> = introGone.then(
   () =>
     new Promise<void>((r) => {
+      if (typeof window === "undefined") return; // prerendering: no 3D
       if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 1500 });
       else setTimeout(r, 400);
     }),

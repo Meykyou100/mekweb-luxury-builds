@@ -149,7 +149,7 @@ export function Header() {
             <TLink to="/devis" className="btn btn--yellow btn--lg menu__cta">
               Démarrer mon projet <Arrow />
             </TLink>
-            <a href={business.whatsapp} target="_blank" rel="noopener noreferrer" className="menu__wa" aria-label="WhatsApp">
+            <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" className="menu__wa" aria-label="WhatsApp">
               <WhatsApp size={22} />
             </a>
           </div>

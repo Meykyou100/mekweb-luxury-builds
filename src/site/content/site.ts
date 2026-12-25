@@ -17,7 +17,9 @@ export const business = {
     { label: "Deuxième numéro", display: "+212 762 971 653", tel: "+212762971653" },
   ],
   whatsapp: "https://wa.me/212708465603",
-  instagram: { handle: "@mekweb.agency", url: "https://www.instagram.com/mekweb.agency/" },
+  /** Same number with a first message already written: used by every WhatsApp button. */
+  whatsappQuote: "https://wa.me/212708465603?text=Bonjour%2C%20je%20veux%20un%20devis%20pour%20mon%20site",
+  instagram: { handle: "@mekwebdev.agency", url: "https://www.instagram.com/mekwebdev.agency/" },
   /**
    * Google Business Profile rating, shown as a badge in the hero. Copy the REAL
    * values from your Google profile (never estimate them) and update them from

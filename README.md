@@ -60,10 +60,14 @@ To undo a release, use **Instant Rollback** in Vercel.
 | `shared/` | Code used by both the browser and the server |
 | `supabase/` | Database migrations |
 | `public/` | Images, logos and other static files |
+| `scripts/` | Build step that writes one HTML file per page |
 | `docs/` | Operations and setup guides |
 | `.agents/` | Instructions for AI coding assistants |
 
 Website texts, services and prices are in `src/site/content/site.ts`.
+
+`npm run build` prerenders every page listed in `public/sitemap.xml`, so Google and AI assistants
+can read them without JavaScript. To add a page: add its route in `src/site/App.tsx` **and** its URL in the sitemap.
 
 ## Documentation
 

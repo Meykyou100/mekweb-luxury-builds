@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { brand } from "@site/config/brand";
+import { prerendered } from "./prerendered";
 
 type Seo = { title: string; description: string; path: string; noindex?: boolean };
 
@@ -15,9 +16,10 @@ function setMeta(attr: "name" | "property", key: string, value: string) {
 
 /** Per-page title, description, canonical and Open Graph tags. */
 export function useSeo({ title, description, path, noindex }: Seo) {
+  const full = path === "/" || title.includes(brand.name) ? title : `${title} — ${brand.name}`;
+  const url = brand.siteUrl + path;
+  if (import.meta.env.SSR) prerendered.seo = { title: full, description, url, robots: noindex ? "noindex, follow" : "index, follow" };
   useEffect(() => {
-    const full = path === "/" || title.includes(brand.name) ? title : `${title} — ${brand.name}`;
-    const url = brand.siteUrl + path;
     document.title = full;
     setMeta("name", "description", description);
     setMeta("name", "robots", noindex ? "noindex, follow" : "index, follow");
@@ -31,5 +33,5 @@ export function useSeo({ title, description, path, noindex }: Seo) {
       document.head.appendChild(link);
     }
     link.href = url;
-  }, [title, description, path, noindex]);
+  }, [full, description, url, noindex]);
 }

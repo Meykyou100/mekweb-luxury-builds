@@ -221,7 +221,7 @@ export default function Quote() {
         title="Décrivez votre projet."
         lead="Deux étapes courtes, puis vous vérifiez avant d’envoyer. Les précisions sont facultatives : elles nous aident simplement à vous proposer un devis plus juste."
         aside={
-          <a href={business.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
+          <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
             <WhatsApp size={18} /> {business.phones[0].display}
           </a>
         }

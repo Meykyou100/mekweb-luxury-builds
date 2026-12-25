@@ -111,7 +111,7 @@ export default function Home() {
                   Voir nos réalisations
                 </TLink>
               </div>
-              <a className="hero__wa" href={business.whatsapp} target="_blank" rel="noopener noreferrer">
+              <a className="hero__wa" href={business.whatsappQuote} target="_blank" rel="noopener noreferrer">
                 <WhatsApp size={16} /> Une question&nbsp;? Écrivez-nous sur WhatsApp
               </a>
             </div>
@@ -139,7 +139,7 @@ export default function Home() {
           <SectionHead
             eyebrow="Réalisations"
             title={<span id="work-title">Nos réalisations, en ligne</span>}
-            lead="Survolez une carte pour l’agrandir, faites défiler le site, puis cliquez pour le visiter."
+            lead="Faites défiler chaque site directement dans sa carte, puis touchez-le ou cliquez pour le visiter."
           />
           <div className="projects">
             {projects.map((p) => (

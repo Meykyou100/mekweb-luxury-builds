@@ -15,10 +15,13 @@
     {
       "source": "/admin/:path*",
       "destination": "/admin.html"
-    },
+    }
+  ],
+  "redirects": [
     {
-      "source": "/((?!api(?:/|$)).*)",
-      "destination": "/index.html"
+      "source": "/realisations/:slug",
+      "destination": "/realisations",
+      "permanent": false
     }
   ],
   "functions": {

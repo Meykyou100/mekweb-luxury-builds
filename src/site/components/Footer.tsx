@@ -4,6 +4,11 @@ import { TLink } from "./Transition";
 import { nav } from "./Header";
 import { BrandLogo } from "./BrandLogo";
 
+/** The prerendered page may date from last year: the browser corrects it. */
+const currentYear = (el: HTMLElement | null) => {
+  if (el) el.textContent = String(new Date().getFullYear());
+};
+
 export function Footer() {
   return (
     <footer className="footer">
@@ -49,7 +54,7 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <a href={business.whatsapp} target="_blank" rel="noopener noreferrer">
+                <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
               </li>
@@ -69,7 +74,7 @@ export function Footer() {
         </div>
         <div className="footer__bottom">
           <span>
-            © {new Date().getFullYear()} {brand.name}. Tous droits réservés.
+            © <span ref={currentYear} suppressHydrationWarning>{new Date().getFullYear()}</span> {brand.name}. Tous droits réservés.
           </span>
           <span style={{ display: "flex", gap: "1.5rem" }}>
             <TLink to="/mentions-legales">Mentions légales</TLink>

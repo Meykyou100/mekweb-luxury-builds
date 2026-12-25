@@ -15,7 +15,7 @@ export default function Contact() {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
   const channels: { label: string; value: string; href: string; external?: boolean }[] = [
-    { label: "WhatsApp officiel", value: business.phones[0].display, href: business.whatsapp, external: true },
+    { label: "WhatsApp officiel", value: business.phones[0].display, href: business.whatsappQuote, external: true },
     { label: "E-mail", value: business.email, href: `mailto:${business.email}` },
     ...business.phones.map((p, i) => ({ label: i === 0 ? "Téléphone" : "Téléphone (second numéro)", value: p.display, href: `tel:${p.tel}` })),
     { label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
@@ -31,7 +31,7 @@ export default function Contact() {
             <TLink to="/devis" className="btn btn--lg">
               Démarrer mon projet <Arrow />
             </TLink>
-            <a href={business.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
+            <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
               <WhatsApp size={18} /> WhatsApp
             </a>
           </div>

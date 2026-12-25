@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/inter";
 import "./styles/global.css";
@@ -12,8 +12,15 @@ document.documentElement.classList.remove("no-js");
 initTheme();
 initAnalytics();
 initScrollMemory();
-createRoot(document.getElementById("root")!).render(
+
+const root = document.getElementById("root")!;
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );
+// Pages are prerendered at build time (scripts/prerender.mjs): React takes over the existing HTML.
+// /devis?offre=… starts pre-filled, which the prerendered form is not, so it is drawn from scratch.
+const prefilled = location.pathname.startsWith("/devis") && location.search !== "";
+if (root.hasChildNodes() && !prefilled) hydrateRoot(root, app);
+else createRoot(root).render(app);

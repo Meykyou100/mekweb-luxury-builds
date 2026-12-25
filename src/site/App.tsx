@@ -40,26 +40,33 @@ function Layout() {
   );
 }
 
+/** Every page of the site. The router around it differs in the browser and while prerendering. */
+export function SiteRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="services" element={<Services />} />
+        <Route path="ia-automatisation" element={<Ai />} />
+        <Route path="realisations" element={<Portfolio />} />
+        <Route path="realisations/:slug" element={<Navigate to="/realisations" replace />} />
+        <Route path="agence" element={<About />} />
+        <Route path="tarifs" element={<Pricing />} />
+        <Route path="devis" element={<Quote />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="confidentialite" element={<Privacy />} />
+        <Route path="mentions-legales" element={<LegalNotice />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <SmoothScroll>
       <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="services" element={<Services />} />
-            <Route path="ia-automatisation" element={<Ai />} />
-            <Route path="realisations" element={<Portfolio />} />
-            <Route path="realisations/:slug" element={<Navigate to="/realisations" replace />} />
-            <Route path="agence" element={<About />} />
-            <Route path="tarifs" element={<Pricing />} />
-            <Route path="devis" element={<Quote />} />
-            <Route path="contact" element={<Contact />} />
-            <Route path="confidentialite" element={<Privacy />} />
-            <Route path="mentions-legales" element={<LegalNotice />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
+        <SiteRoutes />
       </BrowserRouter>
     </SmoothScroll>
   );
