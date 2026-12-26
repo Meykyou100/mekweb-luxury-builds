@@ -70,11 +70,38 @@ export type Post = {
   status: "draft" | "published";
   published_at: string | null;
 };
+export const projectStatuses = [
+  { id: "active", label: "En cours" },
+  { id: "paused", label: "En pause" },
+  { id: "done", label: "Livré" },
+] as const;
+export const methods = [
+  { id: "virement", label: "Virement" },
+  { id: "especes", label: "Espèces" },
+  { id: "carte", label: "Carte" },
+  { id: "cheque", label: "Chèque" },
+  { id: "autre", label: "Autre" },
+] as const;
+export type Payment = { id: string; paid_on: string; amount: number; method: (typeof methods)[number]["id"]; note: string };
+export type Invoice = { id: string; created_at: string; name: string; path: string; size: number };
+export type ProjectInfo = {
+  status: (typeof projectStatuses)[number]["id"];
+  client_name: string;
+  client_contact: string;
+  title: string;
+  url: string;
+  currency: "DH" | "€";
+  price: number;
+  started_on: string | null;
+  delivered_on: string | null;
+  notes: string;
+};
+export type Project = ProjectInfo & { id: string; created_at: string; payments: Payment[]; invoices: Invoice[] };
 export type Activity = { id: number; created_at: string; kind: ContactKind; page: string };
 export type Settings = { open_days: number[]; closed_dates: string[]; notify_clicks: boolean };
 export type Device = { endpoint: string; keys: Record<string, string> };
 
-export type Data = { requests: Request[]; quotes: Quote[]; reviews: Review[]; posts: Post[]; activity: Activity[]; settings: Settings };
+export type Data = { requests: Request[]; quotes: Quote[]; reviews: Review[]; posts: Post[]; projects: Project[]; activity: Activity[]; settings: Settings };
 
 export interface Store {
   demo?: boolean;
@@ -88,6 +115,16 @@ export interface Store {
   deleteRequest(id: string): Promise<void>;
   saveQuote(q: Quote): Promise<Quote>;
   deleteQuote(id: string): Promise<void>;
+  addProject(p: ProjectInfo): Promise<string>;
+  updateProject(id: string, patch: Partial<ProjectInfo>): Promise<void>;
+  /** With its payments and the files of its invoices. */
+  deleteProject(p: Project): Promise<void>;
+  addPayment(project: string, p: Omit<Payment, "id">): Promise<void>;
+  deletePayment(id: string): Promise<void>;
+  addInvoice(project: string, file: File): Promise<void>;
+  deleteInvoice(i: Invoice): Promise<void>;
+  /** A private address that works for one minute. */
+  invoiceUrl(i: Invoice): Promise<string>;
   addReview(r: Partial<Review> & { name: string }): Promise<Review>;
   updateReview(id: string, patch: Partial<Review>): Promise<void>;
   deleteReview(id: string): Promise<void>;
@@ -110,7 +147,9 @@ const REQUEST = "id,created_at,reference,kind,status,name,phone,email,company,se
 const QUOTE = "id,number,request_id,client_name,client_contact,currency,lines,note,issued_on,valid_until";
 const REVIEW = "id,created_at,token,status,source,request_id,name,company,rating,body,reply,submitted_at";
 const POST = "id,updated_at,slug,title,excerpt,category,cover,cover_alt,status,published_at";
+const PROJECT = "id,created_at,status,client_name,client_contact,title,url,currency,price,started_on,delivered_on,notes,payments:site_payments(id,paid_on,amount,method,note),invoices:site_invoices(id,created_at,name,path,size)";
 const BUCKET = "site-media";
+const INVOICES = "site-invoices"; // private
 
 function supabaseStore(db: SupabaseClient): Store {
   const check = <T>({ data, error }: { data: T; error: { message: string; code?: string } | null }) => {
@@ -136,15 +175,16 @@ function supabaseStore(db: SupabaseClient): Store {
     },
     signOut: async () => void (await db.auth.signOut({ scope: "local" })),
     async load() {
-      const [requests, quotes, reviews, posts, activity, settings] = await Promise.all([
+      const [requests, quotes, reviews, posts, projects, activity, settings] = await Promise.all([
         list("site_requests", REQUEST),
         list("site_quotes", QUOTE),
         list("site_reviews", REVIEW),
         list("site_posts", POST),
+        list("site_projects", PROJECT),
         list("site_events", "id,created_at,kind,page", "created_at", 500),
         db.from("site_settings").select("open_days,closed_dates,notify_clicks").single().then(check),
       ]);
-      return { requests, quotes, reviews, posts, activity, settings } as Data;
+      return { requests, quotes, reviews, posts, projects, activity, settings } as Data;
     },
     updateRequest: (id, patch) => change("site_requests", id, patch),
     deleteRequest: (id) => remove("site_requests", id),
@@ -153,6 +193,27 @@ function supabaseStore(db: SupabaseClient): Store {
       return check(await query.select(QUOTE).single()) as unknown as Quote;
     },
     deleteQuote: (id) => remove("site_quotes", id),
+    addProject: async (p) => (check(await db.from("site_projects").insert(p).select("id").single()) as { id: string }).id,
+    updateProject: (id, patch) => change("site_projects", id, patch),
+    async deleteProject(p) {
+      await remove("site_projects", p.id);
+      if (p.invoices.length) await db.storage.from(INVOICES).remove(p.invoices.map((i) => i.path));
+    },
+    addPayment: async (project_id, p) => void check(await db.from("site_payments").insert({ project_id, ...p }).select("id").single()),
+    deletePayment: (id) => remove("site_payments", id),
+    async addInvoice(project_id, file) {
+      const path = `${project_id}/${crypto.randomUUID()}.${file.name.split(".").pop()!.toLowerCase()}`;
+      check(await db.storage.from(INVOICES).upload(path, file, { contentType: file.type }));
+      const { error } = await db.from("site_invoices").insert({ project_id, name: file.name.slice(-200), path, size: file.size }).select("id").single();
+      if (!error) return;
+      await db.storage.from(INVOICES).remove([path]); // no file without its line
+      throw new Error(error.message);
+    },
+    async deleteInvoice(i) {
+      await remove("site_invoices", i.id);
+      await db.storage.from(INVOICES).remove([i.path]);
+    },
+    invoiceUrl: async (i) => check(await db.storage.from(INVOICES).createSignedUrl(i.path, 60))!.signedUrl,
     addReview: async (r) => check(await db.from("site_reviews").insert(r).select(REVIEW).single()) as unknown as Review,
     updateReview: (id, patch) => change("site_reviews", id, patch),
     deleteReview: (id) => remove("site_reviews", id),

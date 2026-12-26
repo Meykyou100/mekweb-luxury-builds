@@ -3,6 +3,7 @@ import { OWN_DEVICE } from "@site/lib/contactEvents";
 import { Dashboard } from "./Dashboard";
 import { Posts } from "./Posts";
 import { Preferences } from "./Preferences";
+import { Projects } from "./Projects";
 import { Quotes } from "./Quotes";
 import { Requests } from "./Requests";
 import { Reviews } from "./Reviews";
@@ -29,6 +30,7 @@ const tabs = [
   { id: "accueil", label: "Accueil", icon: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", view: Dashboard },
   { id: "demandes", label: "Demandes", icon: "M3 13h5l1.5 3h5L16 13h5M5.5 5h13L21 13v6H3v-6z", view: Requests },
   { id: "devis", label: "Devis", icon: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", view: Quotes },
+  { id: "projets", label: "Projets", icon: "M3 7h18v12H3zM9 7V4.5h6V7M3 12.5h18", view: Projects },
   { id: "avis", label: "Avis", icon: "M12 3.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.8l-5.4 2.9 1.2-5.9L3.4 9.7l6-.7z", view: Reviews },
   { id: "blog", label: "Blog", icon: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", view: Posts },
 ] as const;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { business, pricing } from "@site/content/site";
 import type { Screen } from "./Admin";
-import { amount, blankQuote, money, shortDate, total } from "./format";
+import { amount, blankQuote, money, shortDate, toAmount, total } from "./format";
 import type { Line, Quote } from "./store";
 
 const presets: Line[] = pricing.websites.map((o) => ({ label: o.name, qty: 1, price: Number(o.price.replace(/\D/g, "")) }));
@@ -54,7 +54,6 @@ function Editor({ store, run, draft, unsaved, go, settle }: Screen & { draft: Qu
     setProblem("");
   };
   const setLine = (i: number, patch: Partial<Line>) => set({ lines: q.lines.map((l, n) => (n === i ? { ...l, ...patch } : l)) });
-  const number = (v: string) => Math.max(0, Math.min(9_999_999, Number(v.replace(/\s/g, "").replace(",", ".")) || 0));
 
   const save = async (): Promise<Quote | null> => {
     const lines = q.lines.filter((l) => l.label.trim());
@@ -149,10 +148,10 @@ function Editor({ store, run, draft, unsaved, go, settle }: Screen & { draft: Qu
                   <Grow value={l.label} onChange={(v) => setLine(i, { label: v })} placeholder="Prestation" label={`Prestation ${i + 1}`} max={600} />
                 </td>
                 <td>
-                  <Num value={l.qty} onChange={(v) => setLine(i, { qty: number(v) })} label={`Quantité ${i + 1}`} />
+                  <Num value={l.qty} onChange={(v) => setLine(i, { qty: toAmount(v) })} label={`Quantité ${i + 1}`} />
                 </td>
                 <td>
-                  <Num value={l.price} show={amount} onChange={(v) => setLine(i, { price: number(v) })} label={`Prix ${i + 1}`} />
+                  <Num value={l.price} show={amount} onChange={(v) => setLine(i, { price: toAmount(v) })} label={`Prix ${i + 1}`} />
                 </td>
                 <td>
                   {money(l.qty * l.price, q.currency)}

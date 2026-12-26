@@ -5,6 +5,7 @@ Private page. What each screen does:
 - **Accueil**: what is waiting for you, the coming calls, everything that happened on the site, and the numbers of the week.
 - **Demandes**: everything sent from `/contact` and `/devis`, with status, notes, the exact hour of the call and a calendar file.
 - **Devis**: quotes, saved and exported as PDF.
+- **Projets**: every job, typed by hand: price, payments received, what is left, invoices (PDF or photo, private) and notes.
 - **Avis**: send a client a personal link, read what they wrote, then publish, hide or answer. Only published reviews show on `/avis`, the home page and `/contact`.
 - **Blog**: write, preview and publish articles. They are online within half a minute, no new release needed.
 - **Réglages**: notifications, days open for calls, export for Excel.
@@ -17,7 +18,7 @@ Until the database is connected, `/admin` says so and the public forms send thro
 
 ## Connect it (once)
 
-1. **Supabase** → the project → *SQL Editor*: paste `supabase/schema.sql`, run it, then the same with `supabase/schema-2.sql` (each one only once). All their names start with `site_`, so older tables stay as they are.
+1. **Supabase** → the project → *SQL Editor*: paste `supabase/schema.sql`, run it, then the same with `supabase/schema-2.sql` and `supabase/schema-3.sql` (each one only once). All their names start with `site_`, so older tables stay as they are.
 2. *Authentication → Users → Add user*: your e-mail and a strong password (skip this if the account already exists). Then, in *SQL Editor*, with the same e-mail:
    ```sql
    insert into public.site_admins select id from auth.users where email = 'YOUR-EMAIL';

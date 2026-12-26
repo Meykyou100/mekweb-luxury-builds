@@ -1,6 +1,6 @@
 /** Invented data to try the admin on this computer. Never part of the published site. */
 import { addDays, toIso } from "@site/integrations/booking";
-import type { Activity, Post, Quote, Request, Review, Settings, Store } from "./store";
+import type { Activity, Post, Project, Quote, Request, Review, Settings, Store } from "./store";
 
 const now = new Date();
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
@@ -34,6 +34,10 @@ const demoReviews: Review[] = [
 ];
 const bodies: Record<string, string> = { p1: "Texte inventé pour l’essai.\n\n## Un titre\n\nUn paragraphe avec **du gras** et [un lien](/contact).\n\n- Premier point\n- Deuxième point" };
 const demoPosts: Post[] = [{ id: "p1", updated_at: ago(50), slug: "article-de-demonstration", title: "Article de démonstration", excerpt: "Un article inventé pour essayer l’éditeur.", category: "Conseils", cover: "", cover_alt: "", status: "draft", published_at: null }];
+const demoProjects: Project[] = [
+  { id: "j1", created_at: ago(200), status: "active", client_name: "Menuiserie Démo", client_contact: "Client Démo B\n0600000002", title: "Site professionnel", url: "", currency: "DH", price: 4000, started_on: toIso(addDays(now, -9)), delivered_on: null, notes: "Attend les photos de l’atelier.", payments: [{ id: "y1", paid_on: toIso(addDays(now, -9)), amount: 2000, method: "virement", note: "Acompte" }], invoices: [] },
+  { id: "j2", created_at: ago(900), status: "done", client_name: "Garage Démo", client_contact: "", title: "Site vitrine", url: "https://example.com", currency: "€", price: 900, started_on: toIso(addDays(now, -60)), delivered_on: toIso(addDays(now, -31)), notes: "", payments: [{ id: "y2", paid_on: toIso(addDays(now, -60)), amount: 450, method: "virement", note: "" }, { id: "y3", paid_on: toIso(addDays(now, -31)), amount: 450, method: "especes", note: "Solde" }], invoices: [{ id: "i1", created_at: ago(740), name: "facture-garage-demo.pdf", path: "demo", size: 84000 }] },
+];
 const demoActivity: Activity[] = [
   { id: 4, created_at: ago(0.2), kind: "whatsapp", page: "/contact" },
   { id: 3, created_at: ago(2), kind: "abandon", page: "/contact" },
@@ -42,7 +46,7 @@ const demoActivity: Activity[] = [
 ];
 
 export function demoStore(): Store {
-  const d = structuredClone({ requests: demoRequests, quotes: demoQuotes, reviews: demoReviews, posts: demoPosts, activity: demoActivity, settings: { open_days: [1, 2, 3, 4, 5], closed_dates: [], notify_clicks: true } as Settings });
+  const d = structuredClone({ requests: demoRequests, quotes: demoQuotes, reviews: demoReviews, posts: demoPosts, projects: demoProjects, activity: demoActivity, settings: { open_days: [1, 2, 3, 4, 5], closed_dates: [], notify_clicks: true } as Settings });
   let count = 10;
   const patch = <T extends { id: string }>(list: T[], id: string, p: Partial<T>) => void Object.assign(list.find((x) => x.id === id)!, p);
   const drop = <T extends { id: string }>(list: T[], id: string) => void list.splice(list.findIndex((x) => x.id === id), 1);
@@ -64,6 +68,17 @@ export function demoStore(): Store {
       return structuredClone(saved);
     },
     deleteQuote: async (id) => drop(d.quotes, id),
+    async addProject(p) {
+      d.projects.unshift({ ...p, id: `j${++count}`, created_at: new Date().toISOString(), payments: [], invoices: [] });
+      return `j${count}`;
+    },
+    updateProject: async (id, p) => patch<Project>(d.projects, id, p),
+    deleteProject: async (p) => drop(d.projects, p.id),
+    addPayment: async (id, p) => void d.projects.find((x) => x.id === id)!.payments.push({ ...p, id: `y${++count}` }),
+    deletePayment: async (id) => d.projects.forEach((p) => (p.payments = p.payments.filter((x) => x.id !== id))),
+    addInvoice: async (id, file) => void d.projects.find((x) => x.id === id)!.invoices.push({ id: `i${++count}`, created_at: new Date().toISOString(), name: file.name, path: URL.createObjectURL(file), size: file.size }),
+    deleteInvoice: async (i) => d.projects.forEach((p) => (p.invoices = p.invoices.filter((x) => x.id !== i.id))),
+    invoiceUrl: async (i) => i.path,
     async addReview(r) {
       const saved: Review = { ...review, id: `r${++count}`, token: `demo-${count}`, status: "invited", source: "lien", ...r, created_at: new Date().toISOString() };
       d.reviews.unshift(saved);

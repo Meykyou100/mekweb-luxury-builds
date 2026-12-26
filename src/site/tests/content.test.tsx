@@ -4,8 +4,8 @@ import { firstOpenDay, isOpen } from "@site/integrations/booking";
 import { contactKind } from "@site/lib/contactEvents";
 import { french, Markdown, readingTime } from "@site/lib/markdown";
 import { business } from "@site/content/site";
-import { calendarFile, csv, firstMessage, slugify } from "../../admin/format";
-import type { Request } from "../../admin/store";
+import { calendarFile, csv, firstMessage, received, remaining, slugify, sums, toAmount } from "../../admin/format";
+import type { Project, Request } from "../../admin/store";
 
 const html = (source: string) => render(<Markdown source={source} />).container.innerHTML;
 
@@ -80,5 +80,21 @@ describe("admin helpers", () => {
   });
   it("exports without letting Excel run a formula", () => {
     expect(csv([["=1+1", "+212 600-000", 'a;"b"', "@x"]])).toBe('\ufeff\'=1+1;+212 600-000;"a;""b""";\'@x');
+  });
+});
+
+describe("money of the projects", () => {
+  const project = (price: number, currency: "DH" | "€", ...paid: number[]) => ({ price, currency, payments: paid.map((amount) => ({ amount })) }) as unknown as Project;
+  it("reads an amount however it is typed", () => {
+    expect(["2300", "2 300", "2.300", "2\u202f300", "1 250,5", "1250.50", "12.345,75", "", "abc", "-5"].map(toAmount)).toEqual([2300, 2300, 2300, 2300, 1250.5, 1250.5, 12345.75, 0, 0, 0]);
+  });
+  it("counts what is left without rounding errors", () => {
+    expect(received(project(1, "DH", 0.1, 0.2))).toBe(0.3);
+    expect(remaining(project(2300, "DH", 1000, 1299.9))).toBe(0.1);
+    expect(remaining(project(900, "€", 950))).toBe(-50);
+  });
+  it("never adds dirhams to euros", () => {
+    expect(sums([project(2300, "DH", 300), project(900, "€")], remaining).replace(/\s/g, " ")).toBe("2 000 DH et 900 €");
+    expect(sums([], remaining)).toBe("0 DH");
   });
 });

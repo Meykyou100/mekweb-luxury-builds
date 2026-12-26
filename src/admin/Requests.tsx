@@ -5,6 +5,7 @@ import { byMeeting, calendarFile, download, firstMessage, isUpcoming, meeting, m
 import { newQuote } from "./Quotes";
 import { ShareLink } from "./Reviews";
 import { statuses, type Quote, type Request, type Review, type Store } from "./store";
+import { useNotes } from "./useNotes";
 
 const filters: { id: string; label: string; empty: string; match: (r: Request) => boolean }[] = [
   { id: "new", label: "Nouvelles", empty: "Aucune nouvelle demande. Celles du site apparaîtront ici.", match: (r) => r.status === "new" },
@@ -99,29 +100,9 @@ function Hour({ value, onSave }: { value: string; onSave: (v: string) => void })
 }
 
 function Detail({ r, store, run, go, quotes, review }: { r: Request; quotes: Quote[]; review?: Review } & Pick<Screen, "store" | "run" | "go">) {
-  const [notes, setNotes] = useState(r.notes);
+  const { notes, setNotes, flush, drop } = useNotes(r.notes, (notes) => run(() => store.updateRequest(r.id, { notes }), "Note enregistrée"));
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
-
-  // Notes save themselves: shortly after the last key, and at once when this demand is left.
-  const latest = useRef({ notes: r.notes, saved: r.notes });
-  latest.current.notes = notes;
-  const saveNotes = () => {
-    const l = latest.current;
-    if (l.notes === l.saved) return;
-    const before = l.saved;
-    l.saved = l.notes;
-    run(() => store.updateRequest(r.id, { notes: l.notes }), "Note enregistrée").then((ok) => {
-      if (!ok) l.saved = before;
-    });
-  };
-  const save = useRef(saveNotes);
-  save.current = saveNotes;
-  useEffect(() => {
-    const t = setTimeout(() => save.current(), 1200);
-    return () => clearTimeout(t);
-  }, [notes]);
-  useEffect(() => () => save.current(), []);
 
   /** Opening WhatsApp, the phone or an e-mail from here means the client is being answered. */
   const answering = () => {
@@ -185,7 +166,7 @@ function Detail({ r, store, run, go, quotes, review }: { r: Request; quotes: Quo
 
       <label className="detail__notes">
         Vos notes
-        <textarea value={notes} rows={4} maxLength={8000} onChange={(e) => setNotes(e.target.value)} onBlur={() => save.current()} placeholder="Ce que vous avez convenu, le prix annoncé…" />
+        <textarea value={notes} rows={4} maxLength={8000} onChange={(e) => setNotes(e.target.value)} onBlur={flush} placeholder="Ce que vous avez convenu, le prix annoncé…" />
       </label>
 
       {r.status === "won" && (
@@ -221,7 +202,7 @@ function Detail({ r, store, run, go, quotes, review }: { r: Request; quotes: Quo
           className="quiet quiet--bad"
           onClick={() => {
             if (!confirm(`Supprimer la demande de ${r.name} ? Vous ne pourrez pas la récupérer.`)) return;
-            latest.current.saved = latest.current.notes;
+            drop();
             run(() => store.deleteRequest(r.id), "Demande supprimée").then((ok) => ok && go("demandes"));
           }}
         >

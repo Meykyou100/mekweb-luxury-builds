@@ -1,10 +1,26 @@
 import { dayLabel, fromIso, meetingTypes, moments, toIso, addDays } from "@site/integrations/booking";
-import { statuses, type Activity, type Line, type Quote, type Request, type Review, type Status } from "./store";
+import { statuses, type Activity, type Line, type Project, type Quote, type Request, type Review, type Status } from "./store";
 
 /** 4 000 or 1 250,50 */
 export const amount = (n: number) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n);
 export const money = (n: number, currency: string) => `${amount(n)} ${currency}`;
 export const total = (lines: Line[]) => Math.round(lines.reduce((sum, l) => sum + l.qty * l.price, 0) * 100) / 100;
+/** What people type: "2300", "2 300", "2.300" or "1 250,5". */
+export function toAmount(text: string): number {
+  const t = text.replace(/[\s\u00a0\u202f]/g, "");
+  const n = Number(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(",", "."));
+  return Math.max(0, Math.min(9_999_999, Math.round((n || 0) * 100) / 100));
+}
+const cents = (n: number) => Math.round(n * 100) / 100;
+export const received = (p: Project) => cents(p.payments.reduce((sum, x) => sum + x.amount, 0));
+/** Below zero when the client paid more than the price. */
+export const remaining = (p: Project) => cents(p.price - received(p));
+/** One amount per currency: "3 500 DH", or "3 500 DH et 900 €". */
+export function sums(projects: Project[], of: (p: Project) => number): string {
+  const all = (["DH", "€"] as const).map((c) => [cents(projects.filter((p) => p.currency === c).reduce((sum, p) => sum + of(p), 0)), c] as const).filter(([n]) => n > 0);
+  return all.length ? all.map(([n, c]) => money(n, c).replace(/ /g, "\u00a0")).join(" et ") : "0 DH";
+}
+export const fileSize = (bytes: number) => (bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} Ko` : `${amount(Math.round(bytes / 100_000) / 10)} Mo`);
 export const statusLabel = (s: Status) => statuses.find((x) => x.id === s)!.label;
 export const shortDate = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(fromIso(iso.slice(0, 10)));
 
