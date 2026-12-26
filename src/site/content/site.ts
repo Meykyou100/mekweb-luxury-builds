@@ -366,6 +366,14 @@ export const pricing = {
   ],
 };
 
+/** "dès 4 800 DH", "1 500 DH / mois" or "Sur devis". */
+export function startingPrice(id: ServiceId): string {
+  if (id === "vitrine") return `dès ${pricing.websites[0].price}`;
+  const rate = [...pricing.projects, ...pricing.monthly].find((r) => r.service === id);
+  if (!rate || !/\d/.test(rate.price)) return "Sur devis";
+  return rate.unit ? `${rate.price} ${rate.unit}` : `dès ${rate.price}`;
+}
+
 /** Automation use-cases described as capabilities, not past results. */
 export const aiUseCases = [
   { title: "Réponses aux prospects", text: "Un assistant qui répond aux questions fréquentes et qualifie les demandes, 24 h/24." },
@@ -432,21 +440,14 @@ export const projects: Project[] = [
   },
 ];
 
-export const values = [
-  { title: "Clarté", text: "Des devis lisibles, des étapes claires et un interlocuteur unique." },
-  { title: "Exigence", text: "Un design soigné, un code propre et des sites rapides." },
-  { title: "Proximité", text: "Une communication directe, en français, par WhatsApp, e-mail ou visio." },
-  { title: "Durabilité", text: "Des solutions maintenables, pensées pour évoluer avec votre activité." },
-];
-
 /* ------------------------------------------------------------------ */
 /* Conversion content (homepage). Every line is backed by a fact above: */
-/* prices, offer contents, process and values. Nothing invented.       */
+/* prices, offer contents and process. Nothing invented.               */
 /* ------------------------------------------------------------------ */
 
 /** Short trust points under the hero CTAs and in the proof bar. */
 export const proofPoints = [
-  { title: "Tarifs affichés", text: "Sites vitrines dès 2 300 DH" },
+  { title: "Tarifs affichés", text: "Sites vitrines dès 2\u00a0300\u00a0DH" },
   { title: "Hébergement et domaine", text: "Inclus dès le Site professionnel" },
   { title: "Un seul interlocuteur", text: "Du premier échange à la mise en ligne" },
   { title: "Rabat · Maroc", text: "Clients au Maroc et à l’international" },

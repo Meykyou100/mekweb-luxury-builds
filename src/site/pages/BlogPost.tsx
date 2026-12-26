@@ -9,7 +9,7 @@ import { articleLd, breadcrumbLd, useJsonLd } from "@site/lib/schema";
 import { french, Markdown, readingTime } from "@site/lib/markdown";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
-import { PostRow } from "./Blog";
+import { PostRow } from "@site/components/PostRow";
 import NotFound from "./NotFound";
 
 function Unavailable() {

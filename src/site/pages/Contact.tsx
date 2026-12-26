@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { PageHero, SectionHead } from "@site/components/Blocks";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CalendarCheck, FileText, Mail, MessageSquareText, Moon, Phone, Sun, Sunrise, Video, type LucideIcon } from "lucide-react";
+import { SectionHead } from "@site/components/Blocks";
 import { Calendar } from "@site/components/Calendar";
 import { TLink } from "@site/components/Transition";
 import { Faq } from "@site/components/Faq";
-import { Arrow, WhatsApp } from "@site/components/Icons";
+import { Arrow, Instagram, WhatsApp } from "@site/components/Icons";
+import { IncomingCall } from "@site/components/IncomingCall";
 import { ReviewsSection } from "@site/components/Reviews";
 import { business, homeFaq, services } from "@site/content/site";
 import {
@@ -26,11 +28,19 @@ import { contactEvent, contactKind } from "@site/lib/contactEvents";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
-const channels: { label: string; value: string; href: string; external?: boolean; copy?: boolean }[] = [
-  { label: "WhatsApp", value: business.phones[0].display, href: business.whatsappQuote, external: true, copy: true },
-  { label: "E-mail", value: business.email, href: `mailto:${business.email}`, copy: true },
-  { label: "Téléphone", value: business.phones[1].display, href: `tel:${business.phones[1].tel}`, copy: true },
-  { label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
+const icon = (Icon: LucideIcon, size = 22) => <Icon size={size} strokeWidth={1.7} aria-hidden="true" />;
+const MEANS: Record<Booking["type"], { icon: ReactNode; text: string }> = {
+  telephone: { icon: icon(Phone, 26), text: "Un appel classique" },
+  whatsapp: { icon: <WhatsApp size={28} />, text: "Gratuit, même de l’étranger" },
+  visio: { icon: icon(Video, 28), text: "Face à face, à l’écran" },
+};
+const MOMENT_ICONS = { matin: icon(Sunrise, 20), "apres-midi": icon(Sun, 20), soir: icon(Moon, 19) };
+
+const channels: { id: string; icon: ReactNode; label: string; value: string; href: string; external?: boolean; copy?: boolean }[] = [
+  { id: "whatsapp", icon: <WhatsApp size={26} />, label: "WhatsApp", value: business.phones[0].display, href: business.whatsappQuote, external: true, copy: true },
+  { id: "email", icon: icon(Mail, 23), label: "E-mail", value: business.email, href: `mailto:${business.email}`, copy: true },
+  { id: "telephone", icon: icon(Phone), label: "Téléphone", value: business.phones[1].display, href: `tel:${business.phones[1].tel}`, copy: true },
+  { id: "instagram", icon: <Instagram size={23} />, label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
 ];
 
 function CopyButton({ value, href }: { value: string; href: string }) {
@@ -53,7 +63,7 @@ function CopyButton({ value, href }: { value: string; href: string }) {
   );
 }
 
-function BookingForm() {
+function BookCall() {
   const [b, setB] = useState<Booking>(emptyBooking);
   const [errors, setErrors] = useState<BookingErrors>({});
   const [today, setToday] = useState<Date | null>(null);
@@ -160,8 +170,7 @@ function BookingForm() {
     }
   };
 
-  if (saved)
-    return (
+  const confirmation = saved && (
       <div className="booking booking--done" ref={done} tabIndex={-1} role="status">
         <h2>{saved.sentence}</h2>
         <p>
@@ -179,7 +188,7 @@ function BookingForm() {
     );
 
   const sentence = bookingSentence(b);
-  return (
+  const bookingForm = (
     <form className="booking" ref={form} onSubmit={submit} noValidate aria-label="Réserver un appel">
       <div className="booking__when">
         <h2>Quel jour vous arrange ?</h2>
@@ -191,7 +200,10 @@ function BookingForm() {
             {moments.map((m) => (
               <label className="option" key={m.id}>
                 <input type="radio" name="moment" value={m.id} checked={b.moment === m.id} onChange={() => set("moment", m.id)} />
-                <span>{m.label}</span>
+                <span>
+                  {MOMENT_ICONS[m.id]}
+                  {m.label}
+                </span>
               </label>
             ))}
           </div>
@@ -201,17 +213,6 @@ function BookingForm() {
 
       <div className="booking__who">
         <h2>Qui devons-nous appeler ?</h2>
-        <fieldset className="field">
-          <legend>Par quel moyen</legend>
-          <div className="booking__choices">
-            {meetingTypes.map((t) => (
-              <label className="option" key={t.id}>
-                <input type="radio" name="type" value={t.id} checked={b.type === t.id} onChange={() => set("type", t.id)} />
-                <span>{t.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <div className="field">
           <label htmlFor="b-name">Nom</label>
           <input {...field("name")} autoComplete="name" />
@@ -252,7 +253,10 @@ function BookingForm() {
 
       <div className="booking__send">
         <p className="booking__sentence" aria-live="polite">
-          {sentence || "Choisissez un jour dans le calendrier"}
+          <span className="booking__means" aria-hidden="true">
+            {MEANS[b.type].icon}
+          </span>
+          <span>{sentence || "Choisissez un jour dans le calendrier"}</span>
         </p>
         <div className="btn-row">
           <button type="submit" className="btn btn--lg" disabled={busy}>
@@ -288,13 +292,43 @@ function BookingForm() {
       </div>
     </form>
   );
+
+  return (
+    <>
+      <section className="page-hero call-hero" aria-labelledby="contact-title">
+        <div className="container call-hero__row">
+          <div>
+            <h1 id="contact-title">Choisissez un jour, nous vous appelons.</h1>
+            <p className="lead">30 minutes pour comprendre votre projet et vous dire ce qu’il demande. C’est gratuit et sans engagement.</p>
+            <fieldset className="means">
+              <legend>Comment voulez-vous être appelé ?</legend>
+              {meetingTypes.map((t) => (
+                <label className={`mean mean--${t.id}`} key={t.id}>
+                  <input type="radio" name="type" value={t.id} checked={b.type === t.id} onChange={() => set("type", t.id)} />
+                  <span>
+                    <i>{MEANS[t.id].icon}</i>
+                    <b>{t.label}</b>
+                    <small>{MEANS[t.id].text}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+          <IncomingCall type={b.type} date={b.date} moment={b.moment} />
+        </div>
+      </section>
+      <section className="section section--tight">
+        <div className="container">{confirmation || bookingForm}</div>
+      </section>
+    </>
+  );
 }
 
 /** In order: this is what happens after the form is sent. */
 const next = [
-  { title: "Vous choisissez un jour", text: "Un jour, un moment, un numéro. C’est tout ce qu’il nous faut pour commencer." },
-  { title: "Nous confirmons l’heure", text: "Vous recevez un message avec l’heure exacte. Si elle ne vous va pas, répondez simplement." },
-  { title: "Nous parlons de votre projet", text: "30 minutes, au téléphone, sur WhatsApp ou en visio. Ensuite, vous recevez un devis clair, sans engagement." },
+  { icon: icon(CalendarCheck, 24), title: "Vous choisissez un jour", text: "Un jour, un moment, un numéro. C’est tout ce qu’il nous faut pour commencer." },
+  { icon: icon(MessageSquareText, 24), title: "Nous confirmons l’heure", text: "Vous recevez un message avec l’heure exacte. Si elle ne vous va pas, répondez simplement." },
+  { icon: icon(FileText, 24), title: "Nous parlons de votre projet", text: "30 minutes, au téléphone, sur WhatsApp ou en visio. Ensuite, vous recevez un devis clair, sans engagement." },
 ];
 const FAQ_KEYS = ["Combien de temps", "textes ni mes photos", "modalités de paiement", "Où est située"];
 const faq = FAQ_KEYS.flatMap((k) => homeFaq.filter((f) => f.q.includes(k)));
@@ -309,25 +343,16 @@ export default function Contact() {
   useReveal(root);
   return (
     <div ref={root}>
-      <PageHero
-        eyebrow="Contact"
-        title="Choisissez un jour, nous vous appelons."
-        lead="30 minutes pour comprendre votre projet et vous dire ce qu’il demande. C’est gratuit et sans engagement."
-      />
-      <section className="section section--tight">
-        <div className="container">
-          <BookingForm />
-        </div>
-      </section>
+      <BookCall />
       <section className="section section--flush-top" aria-labelledby="next-title">
         <div className="container">
           <h2 id="next-title" className="next__title">
             Et après ?
           </h2>
           <ol className="next" role="list">
-            {next.map((s, i) => (
+            {next.map((s) => (
               <li key={s.title}>
-                <span aria-hidden="true">{i + 1}</span>
+                <span aria-hidden="true">{s.icon}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
@@ -345,10 +370,13 @@ export default function Contact() {
           </div>
           <ul className="reach__list" role="list">
             {channels.map((c) => (
-              <li key={c.label}>
+              <li key={c.id}>
                 <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  <small>{c.label}</small>
-                  <strong>{c.value}</strong>
+                  <span className={`reach__icon reach__icon--${c.id}`}>{c.icon}</span>
+                  <span>
+                    <small>{c.label}</small>
+                    <strong>{c.value}</strong>
+                  </span>
                 </a>
                 {c.copy && <CopyButton value={c.value} href={c.href} />}
               </li>

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { CtaBand, PageHero, SectionHead, Statement } from "@site/components/Blocks";
-import { business, localSeo, process, values } from "@site/content/site";
+import { WhyUs } from "@site/components/HomeSections";
+import { business, localSeo, process } from "@site/content/site";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
@@ -48,19 +49,7 @@ export default function About() {
           </dl>
         </div>
       </section>
-      <section className="section" style={{ paddingTop: 0 }} aria-labelledby="values-title">
-        <div className="container">
-          <SectionHead eyebrow="Valeurs" title={<span id="values-title">Ce qui guide notre travail</span>} />
-          <div className="values">
-            {values.map((v) => (
-              <div className="value" key={v.title} data-reveal>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <WhyUs />
       <section className="section section--ruled" aria-labelledby="local-title">
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div>

@@ -11,7 +11,7 @@ import { ProjectCard } from "@site/components/ProjectCard";
 import { business, homeFaq, projects } from "@site/content/site";
 import { Faq } from "@site/components/Faq";
 import { GoogleRating } from "@site/components/GoogleRating";
-import { PricingPreview, ProofBar, ServiceOutcomes, WhyUs } from "@site/components/HomeSections";
+import { LatestPosts, PricingPreview, ProofBar, ServiceGrid } from "@site/components/HomeSections";
 import { ReviewsSection } from "@site/components/Reviews";
 import { photos } from "@site/content/photos";
 import { Img } from "@site/components/Photo";
@@ -23,7 +23,7 @@ import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
 // The questions that matter before contacting us; the rest live on /tarifs and /contact.
-const FAQ_KEYS = ["Combien coûte", "modalités de paiement", "hébergement", "Combien de temps", "textes ni mes photos", "après la mise en ligne"];
+const FAQ_KEYS = ["Combien coûte", "Combien de temps", "textes ni mes photos", "après la mise en ligne"];
 const faq = homeFaq.filter((f) => FAQ_KEYS.some((k) => f.q.includes(k)));
 
 export default function Home() {
@@ -122,15 +122,15 @@ export default function Home() {
 
       <ProofBar />
 
-      {/* ---------- Services, by business outcome ---------- */}
-      <section className="section section--dark svc-band" aria-labelledby="svc-title" data-zone="services">
+      {/* ---------- Services, by result ---------- */}
+      <section className="section section--dark" aria-labelledby="svc-title" data-zone="services">
         <div className="container">
           <SectionHead
             eyebrow="Services"
             title={<span id="svc-title">Des solutions pensées pour vos résultats</span>}
-            lead="Neuf expertises, un seul interlocuteur. Choisissez un service pour voir ce qui est inclus, nous nous occupons de la technique."
+            lead="Neuf expertises, un seul interlocuteur. Nous nous occupons de la technique."
           />
-          <ServiceOutcomes />
+          <ServiceGrid />
         </div>
       </section>
 
@@ -140,44 +140,27 @@ export default function Home() {
           <SectionHead
             eyebrow="Réalisations"
             title={<span id="work-title">Nos réalisations, en ligne</span>}
-            lead="Faites défiler chaque site directement dans sa carte, puis touchez-le ou cliquez pour le visiter."
+            lead="Faites défiler chaque site dans sa carte, ou ouvrez-le."
           />
-          <div className="projects">
+          <div className="projects projects--home">
             {projects.map((p) => (
               <ProjectCard key={p.slug} p={p} />
             ))}
+            <TLink to="/devis" className="pnext">
+              <strong>Et si le prochain était le vôtre ?</strong>
+              <span>
+                Démarrer mon projet <Arrow size={20} />
+              </span>
+            </TLink>
           </div>
         </div>
       </section>
-
-      {/* ---------- AI & automation, with an interactive demo ---------- */}
-      <section className="section section--dark ai-band" aria-labelledby="ai-title" data-zone="ai">
-        <Stage scene="neural" className="ai-band__stage" fallback={null} />
-        <div className="container ai-band__content">
-          <div className="ai-band__head">
-            <div>
-              <p className="eyebrow" data-reveal>
-                IA & Automatisation
-              </p>
-              <h2 id="ai-title" data-reveal>
-                Moins de tâches répétitives. <span className="yellow">Plus de clients suivis.</span>
-              </h2>
-            </div>
-            <div data-reveal>
-              <p className="lead">Voici comment une demande peut devenir un client, sans ressaisie ni oubli : formulaire, qualification par l’IA, CRM, devis et relances.</p>
-              <TLink to="/ia-automatisation" className="link ai-band__link">
-                Découvrir l’automatisation IA <Arrow />
-              </TLink>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <WhyUs />
-
-      <ReviewsSection />
 
       <PricingPreview />
+
+      <ReviewsSection limit={2} />
+
+      <LatestPosts />
 
       {/* ---------- FAQ ---------- */}
       <section className="section section--ruled" aria-labelledby="faq-home">
@@ -185,7 +168,6 @@ export default function Home() {
           <SectionHead
             eyebrow="Questions fréquentes"
             title={<span id="faq-home">Vos questions, nos réponses</span>}
-            lead="Prix, délais, contenus, suivi : tout ce qu’il faut savoir avant de démarrer."
             split={false}
           />
           <Faq items={faq} />

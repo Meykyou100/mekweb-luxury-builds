@@ -1,64 +1,59 @@
 import { describe, expect, it } from "vitest";
-import {
-  briefText,
-  defaultRequest,
-  normalise,
-  quoteRequest,
-  validate,
-  whatsappHref,
-  type ProjectRequest,
-} from "../integrations/quote";
+import { budgetsFor, cleanQuote, emptyQuote, needs, quoteFromLink, quoteRequest, quoteText, quoteWhatsapp, summaryLines, validateQuote, type Quote } from "../integrations/quote";
 
-const filled: ProjectRequest = {
-  ...defaultRequest,
-  projectType: "showcase",
-  packageId: "essential",
-  businessName: "Atelier Test",
-  objective: "Recevoir plus de demandes",
-  fullName: "Test Person",
-  email: "test@example.com",
-  phone: "+212 600 000 000",
-  contactMethod: "whatsapp",
-  features: ["contact", "payments"],
-  consent: true,
-};
+const filled: Quote = { ...emptyQuote, need: "site", offer: "professionnel", goals: ["Recevoir des demandes"], delay: "Dans le mois", name: "Test Person", company: "Atelier Test", phone: "+212 600 000 000", consent: true };
+const link = (search: string) => quoteFromLink(new URLSearchParams(search));
 
-describe("validation", () => {
-  it("requires a project type and an objective on step 0 (project)", () => {
-    const e = validate(defaultRequest, 0);
-    expect(e.projectType && e.objective).toBeTruthy();
-    expect(validate(filled, 0)).toEqual({});
+describe("quote checks", () => {
+  it("only asks what is needed at each step", () => {
+    expect(Object.keys(validateQuote(emptyQuote, 0))).toEqual(["need"]);
+    expect(validateQuote({ ...emptyQuote, need: "boutique" }, 1)).toEqual({});
+    expect(Object.keys(validateQuote(emptyQuote, 2))).toEqual(["name", "phone", "consent"]);
+    for (const step of [0, 1, 2]) expect(validateQuote(filled, step)).toEqual({});
   });
-  it("requires the site to redesign", () => {
-    expect(validate({ ...filled, projectType: "redesign" }, 0).existingWebsite).toBeTruthy();
+  it("asks for the address that matches the chosen answer", () => {
+    const byMail = { ...filled, phone: "", reply: "email" as const };
+    expect(Object.keys(validateQuote(byMail, 2))).toEqual(["email"]);
+    expect(validateQuote({ ...byMail, email: "test@example.com" }, 2)).toEqual({});
+    expect(validateQuote({ ...filled, email: "test@" }, 2).email).toBeTruthy();
+    expect(validateQuote({ ...filled, phone: "0600" }, 2).phone).toBeTruthy();
   });
-  it("requires at least one language even though the field is optional-looking", () => {
-    expect(validate({ ...filled, languages: [] }, 0).languages).toBeTruthy();
-  });
-  it("requires name, business, email, consent and phone when WhatsApp is preferred on step 1 (contact)", () => {
-    const e = validate({ ...defaultRequest, contactMethod: "whatsapp" }, 1);
-    expect(e.email && e.consent && e.phone && e.fullName && e.businessName).toBeTruthy();
-    expect(validate(filled, 1)).toEqual({});
+  it("accepts a website address written the way people write it", () => {
+    for (const site of ["monsite.ma", "www.monsite.ma/contact", "https://monsite.ma", ""]) expect(validateQuote({ ...emptyQuote, need: "refonte", site }, 1)).toEqual({});
+    for (const site of ["mon site", "monsite", "oui."]) expect(validateQuote({ ...emptyQuote, need: "refonte", site }, 1).site).toBeTruthy();
   });
 });
 
-describe("normalise", () => {
-  it("drops features the backend rejects for the project type", () => {
-    expect(normalise(filled).features).toEqual(["contact"]);
+describe("links into the quote page", () => {
+  it("arrive with the first answer given", () => {
+    expect(link("type=corporate&offre=entreprise")).toMatchObject({ need: "site", offer: "entreprise" });
+    expect(link("type=webapp&service=crm")).toMatchObject({ need: "application", offer: "" });
+    expect(link("type=other&service=ia").need).toBe("ia");
+    expect(link("type=redesign").need).toBe("refonte");
+    expect(link("pack=business").offer).toBe("professionnel");
+    expect(link("").need).toBe("");
+    expect(link("service=toString&type=constructor&pack=valueOf").need).toBe("");
   });
 });
 
-describe("hand-off", () => {
-  it("builds a WhatsApp link with the brief", () => {
-    expect(whatsappHref(filled)).toContain("https://wa.me/212708465603?text=");
-    expect(briefText(filled)).toContain("Atelier Test");
+describe("quote content", () => {
+  it("shows a price for every need, taken from the price list", () => {
+    expect(Object.fromEntries(needs.map((n) => [n.id, n.price]))).toMatchObject({ site: "dès 2 300 DH", boutique: "dès 4 800 DH", refonte: "Sur devis", seo: "1 500 DH / mois" });
   });
-});
-
-describe("online request", () => {
-  it("carries the contact details and the readable summary", () => {
-    const q = quoteRequest(filled);
-    expect(q).toMatchObject({ kind: "devis", name: "Test Person", company: "Atelier Test", service: "Site vitrine", email: "test@example.com" });
-    expect(q.details).toContainEqual(["Entreprise", "Atelier Test"]);
+  it("never offers a budget below the starting price, nor asks when the price is known", () => {
+    expect(budgetsFor({ ...emptyQuote, need: "application" }).map((b) => b.id)).toEqual(["5000-10000", "10000+", "inconnu"]);
+    expect(budgetsFor(filled)).toEqual([]);
+    expect(budgetsFor({ ...emptyQuote, need: "seo" })).toEqual([]);
+  });
+  it("drops the answers that no longer match when the need changes", () => {
+    expect(cleanQuote({ ...filled, need: "boutique", site: "x.ma", budget: "1500-2500" })).toMatchObject({ offer: "", goals: [], site: "", budget: "" });
+  });
+  it("sends the contact details and a readable summary", () => {
+    const r = quoteRequest(filled);
+    expect(r).toMatchObject({ kind: "devis", name: "Test Person", company: "Atelier Test", service: "Site professionnel" });
+    expect(r.details).toEqual(summaryLines(filled));
+    expect(r.details).toContainEqual(["Offre", "Site professionnel (4 000 DH)"]);
+    expect(quoteWhatsapp(filled)).toContain("https://wa.me/212708465603?text=");
+    expect(quoteText(filled)).toContain("• Entreprise : Atelier Test");
   });
 });

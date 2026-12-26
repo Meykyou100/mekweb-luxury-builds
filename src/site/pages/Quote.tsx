@@ -1,485 +1,459 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { PageHero } from "@site/components/Blocks";
+import { ArrowLeft, CircleHelp, Globe, LayoutDashboard, Mail, Phone, RefreshCw, SearchCheck, ShieldCheck, ShoppingBag, Sparkles, type LucideIcon } from "lucide-react";
+import { BrandLogo } from "@site/components/BrandLogo";
+import { Arrow, Check, Instagram, WhatsApp } from "@site/components/Icons";
 import { TLink } from "@site/components/Transition";
-import { Arrow, WhatsApp } from "@site/components/Icons";
-import { business, pricing, services } from "@site/content/site";
+import { business, pricing } from "@site/content/site";
 import {
-  budgets,
-  contactMethods,
-  defaultRequest,
-  languages,
-  mailtoHref,
-  normalise,
-  pagesOptions,
-  projectTypes,
+  asksSite,
+  budgetsFor,
+  cleanQuote,
+  delays,
+  needOf,
+  needs,
+  offerOf,
+  quoteFromLink,
+  quoteMailto,
   quoteRequest,
-  readiness,
-  relevantFeatures,
-  summaryLines,
-  urgencies,
-  validate,
+  quoteWhatsapp,
+  replies,
+  validateQuote,
   QUOTE_STEPS,
-  whatsappHref,
-  type Errors,
-  type ProjectRequest,
+  type NeedId,
+  type Quote as Request,
+  type QuoteErrors,
 } from "@site/integrations/quote";
 import { newRequestKey, RequestError, requestsEnabled, sendRequest } from "@site/integrations/requests";
 import { useLenis } from "@site/lib/SmoothScroll";
-import { useReveal } from "@site/lib/useReveal";
-import { useSeo } from "@site/lib/seo";
 import { track } from "@site/lib/analytics";
+import { useSeo } from "@site/lib/seo";
 
-const STEPS = QUOTE_STEPS;
-type K = keyof ProjectRequest;
-/** Fields rendered with a hint (so the hint is announced with the field). */
-const HINTS = new Set<K>(["objective", "existingWebsite", "phone"]);
+const line = (Icon: LucideIcon) => <Icon size={26} strokeWidth={1.6} aria-hidden="true" />;
+const NEED_ICONS: Record<NeedId, ReactNode> = {
+  site: line(Globe),
+  boutique: line(ShoppingBag),
+  refonte: line(RefreshCw),
+  application: line(LayoutDashboard),
+  ia: line(Sparkles),
+  seo: line(SearchCheck),
+  instagram: <Instagram size={24} />,
+  maintenance: line(ShieldCheck),
+  inconnu: line(CircleHelp),
+};
+const REPLY_ICONS = { whatsapp: <WhatsApp size={20} />, email: <Mail size={20} strokeWidth={1.7} aria-hidden="true" />, telephone: <Phone size={19} strokeWidth={1.7} aria-hidden="true" /> };
+const TITLES = ["De quoi avez-vous besoin ?", "Quelques détails", "Où vous répondre ?"];
+const today = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
+function Chips({ name, legend, options, value, onChange, multiple }: { name: string; legend: string; options: readonly { id: string; label: string }[]; value: readonly string[]; onChange: (id: string) => void; multiple?: boolean }) {
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {hint && (
-        <span className="hint" id={`${id}-hint`}>
-          {hint}
-        </span>
-      )}
-      {children}
-      {error && (
-        <span className="error" id={`${id}-err`} role="alert">
-          {error}
-        </span>
-      )}
+    <fieldset className="field">
+      <legend>{legend}</legend>
+      <div className="picks">
+        {options.map((o) => (
+          <label className="pick" key={o.id}>
+            <input type={multiple ? "checkbox" : "radio"} name={name} checked={value.includes(o.id)} onChange={() => onChange(o.id)} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** The quote as a sheet of paper that fills in while the visitor answers. */
+function Sheet({ request, date }: { request: Request; date: string }) {
+  const q = cleanQuote(request);
+  const need = needOf(q);
+  const offer = offerOf(q);
+  const price = offer?.price ?? need?.price;
+  const note = !price ? "" : offer ? "Prix de l’offre" : price.startsWith("dès") ? "Prix de départ" : /\d/.test(price) ? "Prix mensuel" : "Selon votre projet";
+  const lines = [...(offer?.hosting ? ["Domaine et hébergement inclus"] : []), ...q.goals];
+  return (
+    <div className="est">
+      <div className="est__head">
+        <BrandLogo />
+        <p>
+          <b>Estimation</b>
+          <span>{date || "\u00a0"}</span>
+        </p>
+      </div>
+      <dl className="est__rows">
+        <div>
+          <dt>Pour</dt>
+          <dd>{[q.name.trim(), q.company.trim()].filter(Boolean).join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Projet</dt>
+          <dd>{offer?.name ?? need?.service}</dd>
+        </div>
+        <div>
+          <dt>Délai</dt>
+          <dd>{q.delay}</dd>
+        </div>
+      </dl>
+      <ul className="est__lines" role="list">
+        {lines.map((l) => (
+          <li key={l}>
+            <Check size={14} /> {l}
+          </li>
+        ))}
+      </ul>
+      <p className="est__total" key={price}>
+        <span>{note || "Votre prix s’affiche ici"}</span>
+        {price && <strong>{price}</strong>}
+      </p>
+      <p className="est__foot">Le devis définitif vous est envoyé après étude de votre demande.</p>
     </div>
-  );
-}
-
-function Radios<T extends string>({ name, legend, options, value, onChange, error }: { name: string; legend: string; options: readonly { id: T; label: string; description?: string }[]; value: T | ""; onChange: (v: T) => void; error?: string }) {
-  return (
-    <fieldset className="field" aria-describedby={error ? `${name}-err` : undefined}>
-      <legend>{legend}</legend>
-      <div className="options">
-        {options.map((o) => (
-          <label className="option" key={o.id}>
-            <input type="radio" name={name} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} />
-            <span>
-              <b>{o.label}</b>
-              {o.description && <small>{o.description}</small>}
-            </span>
-          </label>
-        ))}
-      </div>
-      {error && (
-        <span className="error" id={`${name}-err`} role="alert">
-          {error}
-        </span>
-      )}
-    </fieldset>
-  );
-}
-
-function Checks({ name, legend, options, value, onChange, error }: { name: string; legend: string; options: readonly { id: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; error?: string }) {
-  return (
-    <fieldset className="field" aria-describedby={error ? `${name}-err` : undefined}>
-      <legend>{legend}</legend>
-      <div className="options">
-        {options.map((o) => (
-          <label className="option" key={o.id}>
-            <input
-              type="checkbox"
-              name={name}
-              checked={value.includes(o.id)}
-              onChange={(e) => onChange(e.target.checked ? [...value, o.id] : value.filter((x) => x !== o.id))}
-            />
-            <span>
-              <b>{o.label}</b>
-            </span>
-          </label>
-        ))}
-      </div>
-      {error && (
-        <span className="error" id={`${name}-err`} role="alert">
-          {error}
-        </span>
-      )}
-    </fieldset>
   );
 }
 
 export default function Quote() {
   useSeo({ title: "Devis création de site web au Maroc", description: "Demandez un devis gratuit pour la création de votre site web, e-commerce ou application. Réponse claire et détaillée de MekWeb Agency, agence web à Rabat.", path: "/devis" });
   const [params] = useSearchParams();
-  const root = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
-  useReveal(root);
-
-  const initial = useMemo<ProjectRequest>(() => {
-    const type = params.get("type");
-    const pack = params.get("pack");
-    const svc = services.find((s) => s.id === params.get("service"));
-    const offer = pricing.websites.find((o) => o.id === params.get("offre"));
-    return {
-      ...defaultRequest,
-      projectType: (projectTypes.some((p) => p.id === type) ? type : "") as ProjectRequest["projectType"],
-      packageId: offer ? offer.packageId : pack === "essential" || pack === "business" ? pack : "",
-      notes: offer ? `Offre souhaitée : ${offer.name} (${offer.price})` : svc ? `Service souhaité : ${svc.title}` : "",
-    };
-  }, [params]);
-
-  const [r, setR] = useState<ProjectRequest>(initial);
-  const [step, setStep] = useState(0);
-  const [errors, setErrors] = useState<Errors>({});
-  const [online, setOnline] = useState<boolean | null>(null);
+  const [q, setQ] = useState<Request>(() => quoteFromLink(params));
+  // a link that already says what is needed ("Choisir cette offre") opens on the second question
+  const [step, setStep] = useState(() => (quoteFromLink(params).need ? 1 : 0));
+  const [errors, setErrors] = useState<QuoteErrors>({});
+  const [online, setOnline] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [reference, setReference] = useState("");
-  const [handedOff, setHandedOff] = useState<"" | "whatsapp" | "email">("");
-  const [moreProject, setMoreProject] = useState(false);
-  const [moreContact, setMoreContact] = useState(false);
-  const key = useRef(newRequestKey());
+  const [notice, setNotice] = useState<{ kind: "sent" | "error"; text: string } | null>(null);
+  const [saved, setSaved] = useState<{ reference: string; reply: string } | null>(null);
+  const [date, setDate] = useState("");
+  const key = useRef("");
   const honeypot = useRef<HTMLInputElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
   useEffect(() => {
+    setDate(today.format(new Date()));
+    key.current = newRequestKey();
     const ac = new AbortController();
     requestsEnabled(ac.signal).then((ok) => !ac.signal.aborted && setOnline(ok));
     return () => ac.abort();
   }, []);
-
-  const set = <F extends K>(k: F, v: ProjectRequest[F]) => {
-    setR((p) => ({ ...p, [k]: v }));
-    setErrors((e) => ({ ...e, [k]: undefined }));
-  };
-  const inputProps = (k: K) => ({
-    id: k,
-    name: k,
-    value: r[k] as string,
-    "aria-invalid": errors[k] ? (true as const) : undefined,
-    "aria-describedby": [errors[k] ? `${k}-err` : "", HINTS.has(k) ? `${k}-hint` : ""].filter(Boolean).join(" ") || undefined,
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(k, e.target.value as never),
-  });
-
-  const toTop = () => {
-    const el = panel.current;
-    if (!el) return;
-    if (lenis) lenis.scrollTo(el, { offset: -110 });
+  // after a change of step: the new question is on screen and read out
+  useEffect(() => {
+    if (!moved.current) return;
+    title.current?.focus({ preventScroll: true });
+    const el = top.current;
+    if (!el || el.getBoundingClientRect().top >= 0) return;
+    if (lenis) lenis.scrollTo(el, { offset: -100 });
     else el.scrollIntoView({ block: "start" });
-    el.focus({ preventScroll: true });
-  };
+  }, [step, saved, lenis]);
 
-  const next = () => {
-    const e = validate(r, step);
+  const set = <K extends keyof Request>(k: K, v: Request[K]) => {
+    setQ((p) => ({ ...p, [k]: v }));
+    setErrors((e) => ({ ...e, [k]: undefined, ...(k === "reply" ? { phone: undefined, email: undefined } : {}) }));
+    setNotice(null);
+  };
+  const goTo = (n: number) => {
+    moved.current = true;
+    setErrors({});
+    setNotice(null);
+    setStep(n);
+  };
+  const valid = () => {
+    const e = validateQuote(q, step);
     setErrors(e);
-    if (Object.keys(e).length) {
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"], .option input')?.focus());
-      return;
-    }
-    setStep((s) => Math.min(s + 1, STEPS.length));
-    toTop();
-  };
-  const back = () => {
-    setStep((s) => Math.max(0, s - 1));
-    toTop();
+    const first = (["need", "site", "name", "phone", "email", "consent"] as const).find((k) => e[k]);
+    if (first) document.querySelector<HTMLElement>(first === "need" ? "input[name='need']" : `#q-${first}`)?.focus();
+    return !first;
   };
 
-  const submit = async () => {
+  const handOff = (channel: "whatsapp" | "email") => {
+    if (!valid()) return;
+    if (channel === "whatsapp") window.open(quoteWhatsapp(q), "_blank", "noopener,noreferrer");
+    else window.location.href = quoteMailto(q);
+    track("Devis transmis", { canal: channel, type: q.need });
+    setNotice({
+      kind: "sent",
+      text:
+        channel === "whatsapp"
+          ? "WhatsApp s’ouvre avec votre demande déjà écrite. Appuyez sur « Envoyer » dans WhatsApp pour nous la transmettre."
+          : "Votre messagerie s’ouvre avec votre demande déjà écrite. Envoyez l’e-mail pour nous la transmettre.",
+    });
+  };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (busy) return;
+    if (step < 2) return void (valid() && goTo(step + 1));
+    if (!online) return handOff("whatsapp");
+    if (!valid()) return;
     setBusy(true);
-    setMessage("");
+    setNotice(null);
     try {
-      const res = await sendRequest(quoteRequest(r), key.current, honeypot.current?.value ?? "");
-      setReference(res.reference);
-      track("Devis envoyé", { type: clean.projectType, pack: clean.packageId || "aucun" });
-      setR(defaultRequest);
-      toTop();
-    } catch (e) {
-      setMessage(e instanceof RequestError ? e.message : "L’envoi a échoué. Réessayez.");
+      const { reference } = await sendRequest(quoteRequest(q), key.current, honeypot.current?.value ?? "");
+      track("Devis envoyé", { type: q.need, pack: offerOf(q)?.id ?? "aucun" });
+      moved.current = true;
+      setSaved({ reference, reply: { whatsapp: "sur WhatsApp", email: "par e-mail", telephone: "par téléphone" }[q.reply] });
+    } catch (err) {
+      setNotice({ kind: "error", text: err instanceof RequestError ? err.message : "L’envoi a échoué. Réessayez." });
     } finally {
       setBusy(false);
     }
   };
 
-  const final = step === STEPS.length;
-  const clean = normalise(r);
+  const need = needOf(q);
+  const budgets = budgetsFor(q);
+  const error = (k: keyof Request) =>
+    errors[k] && (
+      <p className="error" id={`q-${k}-err`} role="alert">
+        {errors[k]}
+      </p>
+    );
+  const field = (k: "site" | "message" | "name" | "company" | "phone" | "email") => ({
+    id: `q-${k}`,
+    name: k,
+    value: q[k],
+    "aria-invalid": errors[k] ? (true as const) : undefined,
+    "aria-describedby": errors[k] ? `q-${k}-err` : undefined,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value),
+  });
 
   return (
-    <div ref={root}>
-      <PageHero
-        eyebrow="Demande de devis"
-        title="Décrivez votre projet."
-        lead="Deux étapes courtes, puis vous vérifiez avant d’envoyer. Les précisions sont facultatives : elles nous aident simplement à vous proposer un devis plus juste."
-        aside={
-          <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--lg">
-            <WhatsApp size={18} /> {business.phones[0].display}
-          </a>
-        }
-      />
-      <section className="section section--tight">
-        <div className="container" style={{ maxWidth: 980 }}>
-          {reference ? (
-            <div className="form-panel" ref={panel} tabIndex={-1} role="status">
-              <p className="eyebrow">Demande enregistrée</p>
-              <h2 style={{ marginTop: "1rem" }}>Merci, nous avons bien reçu votre demande.</h2>
-              <p className="lead" style={{ marginTop: "1rem" }}>
-                Référence : <strong>{reference}</strong>. Nous revenons vers vous avec une proposition.
-              </p>
-              <div className="btn-row" style={{ marginTop: "2rem" }}>
-                <TLink to="/realisations" className="btn">
-                  Voir nos réalisations <Arrow />
-                </TLink>
-                <TLink to="/" className="btn btn--ghost">
-                  Retour à l’accueil
-                </TLink>
-              </div>
-            </div>
-          ) : (
-            <div className="form-panel" ref={panel} tabIndex={-1} aria-labelledby="quote-step">
-              <ol className="stepper" role="list" aria-label="Progression">
-                {[...STEPS, "Vérification"].map((s, i) => (
-                  <li key={s} className={i < step ? "is-done" : i === step ? "is-current" : ""} aria-current={i === step ? "step" : undefined}>
-                    <span />
-                    <small>{s}</small>
-                  </li>
-                ))}
-              </ol>
-              <h2 id="quote-step" className="sr-only">
-                Étape {step + 1} sur {STEPS.length + 1} : {final ? "Vérification" : STEPS[step]}
-              </h2>
+    <section className="quote" aria-labelledby="quote-h1">
+      <div className="container quote__grid">
+        <div className="quote__main">
+          <h1 id="quote-h1">Votre devis, en trois étapes.</h1>
+          <p className="lead">Gratuit et sans engagement. Répondez à l’essentiel, nous nous occupons du reste.</p>
 
-              <form
-                className="form"
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!final) next();
-                }}
-              >
-                <div className="hp" aria-hidden="true">
-                  <label htmlFor="website">Site web</label>
-                  <input ref={honeypot} id="website" name="website" tabIndex={-1} autoComplete="off" />
+          <div ref={top} className="quote__form">
+            {saved ? (
+              <div className="quote__done" role="status">
+                <span className="quote__tick">
+                  <Check size={30} />
+                </span>
+                <h2 ref={title} tabIndex={-1}>
+                  Merci, votre demande est arrivée.
+                </h2>
+                <p>
+                  Nous étudions votre projet et nous vous répondons {saved.reply}. Votre référence : <strong>{saved.reference}</strong>.
+                </p>
+                <div className="btn-row">
+                  <a className="btn" href={`${business.whatsapp}?text=${encodeURIComponent(`Bonjour, je complète ma demande ${saved.reference} : `)}`} target="_blank" rel="noopener noreferrer">
+                    <WhatsApp size={18} /> Ajouter un détail
+                  </a>
+                  <TLink to="/realisations" className="btn btn--ghost">
+                    Voir nos réalisations
+                  </TLink>
                 </div>
-
-                {step === 0 && (
-                  <>
-                    <Radios name="projectType" legend="Quel type de projet ? *" options={projectTypes} value={r.projectType} onChange={(v) => set("projectType", v)} error={errors.projectType} />
-                    <Field id="objective" label="Qu’attendez-vous de ce projet ? *" hint="Ex. : recevoir plus de demandes, vendre en ligne, gagner du temps…" error={errors.objective}>
-                      <textarea {...inputProps("objective")} maxLength={1500} required rows={3} />
-                    </Field>
-                    {r.projectType === "redesign" && (
-                      <Field id="existingWebsite" label="Adresse du site actuel *" hint="Adresse complète, ex. https://exemple.ma" error={errors.existingWebsite}>
-                        <input {...inputProps("existingWebsite")} type="url" inputMode="url" maxLength={500} />
-                      </Field>
-                    )}
-                    <div className="row-2">
-                      <Field id="budget" label="Budget envisagé (facultatif)">
-                        <select {...inputProps("budget")}>
-                          {budgets.map((o) => (
-                            <option key={o.id} value={o.id}>
-                              {o.label}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                      <Field id="urgency" label="Délai souhaité (facultatif)">
-                        <select {...inputProps("urgency")}>
-                          {urgencies.map((o) => (
-                            <option key={o.id} value={o.id}>
-                              {o.label}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                    </div>
-                    <details
-                      className="more"
-                      open={moreProject || !!errors.languages || (!!errors.existingWebsite && r.projectType !== "redesign")}
-                      onToggle={(e) => setMoreProject(e.currentTarget.open)}
-                    >
-                      <summary>Ajouter des précisions (facultatif)</summary>
-                      <div className="more__body">
-                        {r.projectType && (
-                          <Checks name="features" legend="Fonctionnalités souhaitées" options={relevantFeatures(r.projectType)} value={r.features} onChange={(v) => set("features", v)} />
-                        )}
-                        <div className="row-2">
-                          <Field id="sector" label="Secteur d’activité">
-                            <input {...inputProps("sector")} maxLength={120} />
-                          </Field>
-                          {r.projectType !== "redesign" && (
-                            <Field id="existingWebsite" label="Site actuel" hint="Adresse complète, ex. https://exemple.ma" error={errors.existingWebsite}>
-                              <input {...inputProps("existingWebsite")} type="url" inputMode="url" maxLength={500} />
-                            </Field>
-                          )}
-                          <Field id="pages" label="Nombre de pages">
-                            <select {...inputProps("pages")}>
-                              {pagesOptions.map((o) => (
-                                <option key={o.id} value={o.id}>
-                                  {o.label}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                          <Field id="launchDate" label="Date de lancement idéale">
-                            <input {...inputProps("launchDate")} type="date" />
-                          </Field>
-                          <Field id="branding" label="Logo et identité visuelle">
-                            <select {...inputProps("branding")}>
-                              {readiness.map((o) => (
-                                <option key={o.id} value={o.id}>
-                                  {o.label}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                          <Field id="content" label="Textes et photos">
-                            <select {...inputProps("content")}>
-                              {readiness.map((o) => (
-                                <option key={o.id} value={o.id}>
-                                  {o.label}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                        </div>
-                        <Field id="businessDescription" label="Présentez votre activité en quelques mots">
-                          <textarea {...inputProps("businessDescription")} maxLength={2500} rows={3} />
-                        </Field>
-                        <Checks name="languages" legend="Langues du site" options={languages} value={r.languages} onChange={(v) => set("languages", v as ProjectRequest["languages"])} error={errors.languages} />
-                      </div>
-                    </details>
-                  </>
-                )}
-
-                {step === 1 && (
-                  <>
-                    <div className="row-2">
-                      <Field id="fullName" label="Nom complet *" error={errors.fullName}>
-                        <input {...inputProps("fullName")} autoComplete="name" maxLength={120} required />
-                      </Field>
-                      <Field id="businessName" label="Entreprise ou projet *" error={errors.businessName}>
-                        <input {...inputProps("businessName")} autoComplete="organization" maxLength={160} required />
-                      </Field>
-                      <Field id="email" label="E-mail *" error={errors.email}>
-                        <input {...inputProps("email")} type="email" autoComplete="email" maxLength={254} required />
-                      </Field>
-                      <Field id="phone" label={`Téléphone / WhatsApp${r.contactMethod !== "email" ? " *" : ""}`} hint="Format international accepté : +212…, +33…" error={errors.phone}>
-                        <input {...inputProps("phone")} type="tel" autoComplete="tel" maxLength={40} />
-                      </Field>
-                    </div>
-                    <Radios name="contactMethod" legend="Comment préférez-vous être recontacté ?" options={contactMethods} value={r.contactMethod} onChange={(v) => set("contactMethod", v)} />
-                    <details className="more" open={moreContact} onToggle={(e) => setMoreContact(e.currentTarget.open)}>
-                      <summary>Autres informations (facultatif)</summary>
-                      <div className="more__body">
-                        <div className="row-2">
-                          <Field id="companyName" label="Raison sociale">
-                            <input {...inputProps("companyName")} maxLength={160} />
-                          </Field>
-                          <Field id="city" label="Ville">
-                            <input {...inputProps("city")} autoComplete="address-level2" maxLength={100} />
-                          </Field>
-                        </div>
-                        <Field id="notes" label="Autre chose à ajouter ?">
-                          <textarea {...inputProps("notes")} maxLength={4000} rows={3} />
-                        </Field>
-                      </div>
-                    </details>
-                    <div className="field">
-                      <label className="check">
-                        <input
-                          type="checkbox"
-                          checked={r.consent}
-                          onChange={(e) => set("consent", e.target.checked)}
-                          aria-invalid={errors.consent ? true : undefined}
-                          aria-describedby={errors.consent ? "consent-err" : undefined}
-                        />
+              </div>
+            ) : (
+              <form onSubmit={submit} noValidate>
+                <ol className="stepper" role="list" aria-label="Étapes">
+                  {QUOTE_STEPS.map((s, i) => (
+                    <li key={s} className={i < step ? "is-done" : i === step ? "is-current" : ""} aria-current={i === step ? "step" : undefined}>
+                      {i < step ? (
+                        <button type="button" onClick={() => goTo(i)} aria-label={`Revenir à : ${s}`}>
+                          <Check size={13} /> {s}
+                        </button>
+                      ) : (
                         <span>
-                          J’ai lu la{" "}
-                          <TLink to="/confidentialite" className="link">
-                            politique de confidentialité
-                          </TLink>{" "}
-                          et j’accepte que mes informations soient utilisées pour répondre à ma demande. *
-                        </span>
-                      </label>
-                      {errors.consent && (
-                        <span className="error" id="consent-err" role="alert">
-                          {errors.consent}
+                          {i + 1}. {s}
                         </span>
                       )}
-                    </div>
-                  </>
-                )}
+                    </li>
+                  ))}
+                </ol>
 
-                {final && (
-                  <>
-                    <div>
-                      <h3>Récapitulatif</h3>
-                      <dl className="summary" style={{ marginTop: "1rem" }}>
-                        {summaryLines(clean).map(([k, v]) => (
-                          <div key={k}>
-                            <dt>{k}</dt>
-                            <dd style={{ whiteSpace: "pre-wrap" }}>{v}</dd>
-                          </div>
+                <div className="quote__step" key={step}>
+                  <h2 ref={title} tabIndex={-1}>
+                    {TITLES[step]}
+                  </h2>
+
+                  {step === 0 && (
+                    <fieldset className="field" aria-describedby={errors.need ? "q-need-err" : undefined}>
+                      <legend className="sr-only">{TITLES[0]}</legend>
+                      <div className="needs">
+                        {needs.map((n) => (
+                          <label className="need" key={n.id}>
+                            <input type="radio" name="need" value={n.id} checked={q.need === n.id} onChange={() => set("need", n.id)} />
+                            <span>
+                              {NEED_ICONS[n.id]}
+                              <b>{n.label}</b>
+                              <small>{n.id === "inconnu" ? "On en parle ensemble" : n.price}</small>
+                            </span>
+                          </label>
                         ))}
-                      </dl>
-                    </div>
-                    {message && (
-                      <p className="alert alert--error" role="alert">
-                        {message}
-                      </p>
-                    )}
-                    {online === null && <p className="muted">Vérification des options d’envoi…</p>}
-                    {online === true && (
-                      <div className="field">
-                        <div className="btn-row">
-                          <button type="button" className="btn btn--lg" onClick={submit} disabled={busy}>
-                            {busy ? "Envoi en cours…" : "Envoyer ma demande"} <Arrow />
-                          </button>
-                        </div>
                       </div>
-                    )}
-                    {online === false && (
-                      <div className="field">
-                        <p className="lead" style={{ maxWidth: "60ch" }}>
-                          Envoyez votre demande en un clic : votre récapitulatif est déjà rédigé.
-                        </p>
-                        <div className="btn-row">
-                          <a className="btn btn--lg" href={whatsappHref(clean)} target="_blank" rel="noopener noreferrer" onClick={() => { setHandedOff("whatsapp"); track("Devis transmis", { canal: "whatsapp", type: clean.projectType }); }}>
-                            <WhatsApp size={18} /> Envoyer via WhatsApp
-                          </a>
-                          <a className="btn btn--ghost btn--lg" href={mailtoHref(clean)} onClick={() => { setHandedOff("email"); track("Devis transmis", { canal: "email", type: clean.projectType }); }}>
-                            Envoyer par e-mail
-                          </a>
-                        </div>
-                        {handedOff && (
-                          <p className="alert" role="status">
-                            {handedOff === "whatsapp"
-                              ? "WhatsApp s’ouvre avec votre récapitulatif. Appuyez sur « Envoyer » dans WhatsApp pour nous le transmettre."
-                              : "Votre messagerie s’ouvre avec votre récapitulatif. Envoyez l’e-mail pour nous le transmettre."}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-
-                <div className="form-nav">
-                  {step > 0 ? (
-                    <button type="button" className="btn btn--ghost" onClick={back}>
-                      Retour
-                    </button>
-                  ) : (
-                    <span />
+                      {error("need")}
+                    </fieldset>
                   )}
-                  {!final && (
-                    <button type="submit" className="btn">
-                      {step === STEPS.length - 1 ? "Vérifier ma demande" : "Continuer"} <Arrow />
+
+                  {step === 1 && need && (
+                    <>
+                      <p className="quote__sub">Tout est facultatif : passez ce que vous ne savez pas.</p>
+                      {q.need === "site" && (
+                        <fieldset className="field">
+                          <legend>Quelle offre vous attire ?</legend>
+                          <div className="plans">
+                            {pricing.websites.map((o) => (
+                              <label className="plan" key={o.id}>
+                                <input type="radio" name="offer" checked={q.offer === o.id} onChange={() => set("offer", o.id)} />
+                                <span>
+                                  <b>{o.name}</b>
+                                  <strong>{o.price}</strong>
+                                  <small>{o.hosting ? "Domaine et hébergement inclus" : o.tagline}</small>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                          <label className="check quote__later">
+                            <input type="radio" name="offer" checked={q.offer === ""} onChange={() => set("offer", "")} />
+                            <span>Je préfère que vous me conseilliez</span>
+                          </label>
+                        </fieldset>
+                      )}
+                      <Chips
+                        name="goals"
+                        legend={need.ask}
+                        multiple
+                        options={need.options.map((o) => ({ id: o, label: o }))}
+                        value={q.goals}
+                        onChange={(g) => set("goals", q.goals.includes(g) ? q.goals.filter((x) => x !== g) : [...q.goals, g])}
+                      />
+                      {asksSite(q) && (
+                        <div className="field">
+                          <label htmlFor="q-site">Adresse de votre site</label>
+                          <input {...field("site")} inputMode="url" autoComplete="url" autoCapitalize="none" placeholder="monsite.ma" maxLength={300} />
+                          {error("site")}
+                        </div>
+                      )}
+                      {budgets.length > 0 && <Chips name="budget" legend="Votre budget" options={budgets} value={[q.budget]} onChange={(v) => set("budget", v)} />}
+                      <Chips name="delay" legend="Pour quand ?" options={delays.map((d) => ({ id: d, label: d }))} value={[q.delay]} onChange={(v) => set("delay", v)} />
+                      <div className="field">
+                        <label htmlFor="q-message">Votre projet en quelques mots</label>
+                        <textarea {...field("message")} rows={3} maxLength={3000} placeholder="Ex. : je suis menuisier à Salé, je veux montrer mes chantiers et recevoir des demandes." />
+                      </div>
+                    </>
+                  )}
+
+                  {step === 2 && (
+                    <>
+                      <fieldset className="field">
+                        <legend>Je préfère une réponse par</legend>
+                        <div className="replies">
+                          {replies.map((r) => (
+                            <label className="reply" key={r.id}>
+                              <input type="radio" name="reply" value={r.id} checked={q.reply === r.id} onChange={() => set("reply", r.id)} />
+                              <span>
+                                {REPLY_ICONS[r.id]}
+                                {r.label}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <div className="row-2">
+                        <div className="field">
+                          <label htmlFor="q-name">Nom</label>
+                          <input {...field("name")} autoComplete="name" maxLength={120} />
+                          {error("name")}
+                        </div>
+                        <div className="field">
+                          <label htmlFor="q-company">Entreprise (facultatif)</label>
+                          <input {...field("company")} autoComplete="organization" maxLength={160} />
+                        </div>
+                        <div className="field">
+                          <label htmlFor="q-phone">Téléphone ou WhatsApp{q.reply === "email" && " (facultatif)"}</label>
+                          <input {...field("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="+212 6…" maxLength={40} />
+                          {error("phone")}
+                        </div>
+                        <div className="field">
+                          <label htmlFor="q-email">E-mail{q.reply !== "email" && " (facultatif)"}</label>
+                          <input {...field("email")} type="email" autoComplete="email" maxLength={200} />
+                          {error("email")}
+                        </div>
+                      </div>
+                      <div className="field">
+                        <label className="check">
+                          <input
+                            id="q-consent"
+                            type="checkbox"
+                            checked={q.consent}
+                            onChange={(e) => set("consent", e.target.checked)}
+                            aria-invalid={errors.consent ? true : undefined}
+                            aria-describedby={errors.consent ? "q-consent-err" : undefined}
+                          />
+                          <span>
+                            J’accepte que mes informations servent à répondre à ma demande (
+                            <TLink to="/confidentialite" className="link">
+                              confidentialité
+                            </TLink>
+                            ).
+                          </span>
+                        </label>
+                        {error("consent")}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="sr-only" aria-hidden="true">
+                  <label>
+                    Ne pas remplir
+                    <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+
+                <div className="quote__nav">
+                  {step > 0 && (
+                    <button type="button" className="btn btn--ghost btn--lg quote__back" onClick={() => goTo(step - 1)} aria-label="Étape précédente">
+                      <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                  )}
+                  <button type="submit" className="btn btn--lg" disabled={busy}>
+                    {step < 2 ? (
+                      <>
+                        Continuer <Arrow />
+                      </>
+                    ) : online ? (
+                      <>
+                        {busy ? "Envoi en cours…" : "Recevoir mon devis"} <Arrow />
+                      </>
+                    ) : (
+                      <>
+                        <WhatsApp size={18} /> Envoyer sur WhatsApp
+                      </>
+                    )}
+                  </button>
+                  {step === 2 && !online && (
+                    <button type="button" className="link quote__mail" onClick={() => handOff("email")}>
+                      ou par e-mail
                     </button>
                   )}
                 </div>
+                {notice && (
+                  <p className={`alert${notice.kind === "error" ? " alert--error" : ""}`} role={notice.kind === "error" ? "alert" : "status"}>
+                    {notice.text}{" "}
+                    {notice.kind === "error" && (
+                      <a className="link" href={quoteWhatsapp(q)} target="_blank" rel="noopener noreferrer">
+                        Envoyer sur WhatsApp
+                      </a>
+                    )}
+                  </p>
+                )}
               </form>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </section>
-    </div>
+
+        <aside className={`quote__side${need ? "" : " quote__side--empty"}`} aria-label="Votre estimation">
+          <Sheet request={q} date={date} />
+          <div className="quote__talk">
+            <p>Vous préférez en parler ?</p>
+            <a href={business.whatsappQuote} target="_blank" rel="noopener noreferrer">
+              <WhatsApp size={20} /> WhatsApp
+            </a>
+            <TLink to="/contact">
+              <Phone size={18} strokeWidth={1.8} aria-hidden="true" /> Réserver un appel
+            </TLink>
+          </div>
+        </aside>
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { TLink } from "@site/components/Transition";
 import { Arrow, Check, Wallet } from "@site/components/Icons";
+import { PostRow } from "@site/components/PostRow";
 import { ServiceIcon } from "@site/components/ServiceIcon";
+import { useContent } from "@site/integrations/content";
+import { useReveal } from "@site/lib/useReveal";
 import { SectionHead } from "@site/components/Blocks";
 import {
   categoryOutcomes,
@@ -9,9 +12,9 @@ import {
   proofPoints,
   serviceCategories,
   services,
+  startingPrice,
   whyUs,
   type ServiceCategory,
-  type ServiceId,
 } from "@site/content/site";
 
 /** Factual trust points, right under the hero. */
@@ -35,101 +38,32 @@ export function ProofBar() {
   );
 }
 
-/**
- * Service index: the nine services in large type, grouped by outcome.
- * Desktop: hovering or focusing a service swaps the detail panel on the right
- * (all panels share one grid cell, only the active one is shown).
- * Mobile: the same buttons work as an accordion, the panel opens under its row.
- */
-export function ServiceOutcomes() {
-  const [active, setActive] = useState<ServiceId | null>(services[0].id);
-  const wide = useRef(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 960px)");
-    const sync = () => {
-      wide.current = mq.matches;
-      // the desktop index always shows one service
-      if (mq.matches) setActive((a) => a ?? services[0].id);
-    };
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  const fine = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
+/** The nine services by result, one line each, with their starting price. */
+export function ServiceGrid() {
   return (
-    <div className="svx">
+    <div className="svg">
       {(Object.keys(serviceCategories) as ServiceCategory[]).map((c) => (
-        <Fragment key={c}>
-          <p className="svx__cat" data-reveal>
-            <span aria-hidden="true" /> {serviceCategories[c]}
-            <em>{categoryOutcomes[c].title}</em>
-          </p>
-          {services
-            .filter((s) => s.category === c)
-            .map((s) => {
-              const on = active === s.id;
-              return (
-                <div key={s.id} className={`svx__item${on ? " is-active" : ""}`}>
-                  <button
-                    type="button"
-                    className="svx__row"
-                    id={`svx-btn-${s.id}`}
-                    aria-expanded={on}
-                    aria-controls={`svx-panel-${s.id}`}
-                    onMouseEnter={() => fine() && wide.current && setActive(s.id)}
-                    onFocus={() => wide.current && setActive(s.id)}
-                    onClick={() => setActive(on && !wide.current ? null : s.id)}
-                    data-reveal
-                  >
-                    <span className="svx__n">{s.index}</span>
-                    <span className="svx__title">{s.title}</span>
-                    <span className="svx__short">{s.short}</span>
-                    <span className="svx__plus" aria-hidden="true" />
-                  </button>
-                  <div
-                    className="svx__panel"
-                    id={`svx-panel-${s.id}`}
-                    role="region"
-                    aria-labelledby={`svx-btn-${s.id}`}
-                    hidden={!on}
-                  >
-                    <div className="svx__card">
-                      <span className="svx__ghost" aria-hidden="true">{s.index}</span>
-                      <div className="svx__top">
-                        <span className="svx__icon">
-                          <ServiceIcon id={s.id} size={26} />
-                        </span>
-                        <span className="svx__kicker">{serviceCategories[c]}</span>
-                      </div>
-                      <h3 className="svx__h">{s.title}</h3>
-                      <p className="svx__desc">{s.description}</p>
-                      <p className="svx__label">Ce qui est inclus</p>
-                      <ul role="list" className="svx__inc">
-                        {s.includes.map((i) => (
-                          <li key={i}>
-                            <Check size={15} />
-                            {i}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="svx__ideal">
-                        <b>Idéal pour</b> {s.idealFor}
-                      </p>
-                      <div className="svx__actions">
-                        <TLink to={`/devis?service=${s.id}`} className="btn btn--yellow">
-                          Démarrer mon projet <Arrow />
-                        </TLink>
-                        <TLink to={`/services#${s.id}`} className="svx__more">
-                          En savoir plus <Arrow />
-                        </TLink>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-        </Fragment>
+        <div key={c} data-reveal>
+          <h3>{categoryOutcomes[c].title}</h3>
+          <ul role="list">
+            {services
+              .filter((s) => s.category === c)
+              .map((s) => (
+                <li key={s.id}>
+                  <TLink to={s.id === "ia" ? "/ia-automatisation" : `/services#${s.id}`}>
+                    <span className="svg__icon">
+                      <ServiceIcon id={s.id} size={24} />
+                    </span>
+                    <span className="svg__text">
+                      <strong>{s.title}</strong>
+                      <small>{startingPrice(s.id)}</small>
+                    </span>
+                    <Arrow />
+                  </TLink>
+                </li>
+              ))}
+          </ul>
+        </div>
       ))}
     </div>
   );
@@ -161,9 +95,8 @@ export function WhyUs() {
   );
 }
 
-/** Pricing overview: the three website offers, then the other services' starting prices. */
+/** Pricing overview: the three website offers; everything else is on /tarifs. */
 export function PricingPreview() {
-  const others = [...pricing.projects, ...pricing.monthly].filter((r) => /\d/.test(r.price));
   return (
     <section className="section section--ruled" aria-labelledby="price-title">
       <div className="container">
@@ -196,27 +129,42 @@ export function PricingPreview() {
               <TLink to={`/devis?type=${o.projectType}&offre=${o.id}`} className={`btn${o.highlight ? " btn--yellow" : " btn--ghost"}`}>
                 Choisir cette offre <Arrow />
               </TLink>
-              <PayNote />
             </article>
           ))}
         </div>
-        <PaymentTerms />
-        <ul className="rate-strip" role="list" data-reveal>
-          {others.map((r) => (
-            <li key={r.service}>
-              <span>{services.find((s) => s.id === r.service)?.title}</span>
-              <b>
-                {r.unit ? r.price : `dès ${r.price}`}
-                {r.unit && <small> {r.unit}</small>}
-              </b>
-            </li>
+        <div className="plans__more">
+          <PayNote />
+          <TLink to="/tarifs" className="link">
+            Tous les tarifs <Arrow />
+          </TLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The three latest articles, once there are some. */
+export function LatestPosts() {
+  const { data } = useContent("posts");
+  const root = useRef<HTMLElement>(null);
+  useReveal(root, [data]);
+  if (!data?.length) return null;
+  return (
+    <section ref={root} className="section section--ruled" aria-labelledby="posts-title">
+      <div className="container">
+        <div className="posts__head">
+          <h2 id="posts-title" data-reveal>
+            À lire sur le blog
+          </h2>
+          <TLink to="/blog" className="link">
+            Tous les articles <Arrow />
+          </TLink>
+        </div>
+        <ul className="posts posts--cards" role="list">
+          {data.slice(0, 3).map((p) => (
+            <PostRow key={p.slug} p={p} />
           ))}
         </ul>
-        <p className="plans__more">
-          <TLink to="/tarifs" className="link">
-            Voir tous les tarifs et comparer les offres <Arrow />
-          </TLink>
-        </p>
       </div>
     </section>
   );
