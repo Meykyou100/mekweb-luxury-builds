@@ -2,18 +2,13 @@ import { useRef } from "react";
 import { TLink } from "@site/components/Transition";
 import { Arrow, Check, Wallet } from "@site/components/Icons";
 import { PostRow } from "@site/components/PostRow";
-import { ServiceIcon } from "@site/components/ServiceIcon";
 import { useContent } from "@site/integrations/content";
 import { useReveal } from "@site/lib/useReveal";
 import { SectionHead } from "@site/components/Blocks";
 import {
-  categoryOutcomes,
   pricing,
   proofPoints,
-  serviceCategories,
-  services,
   whyUs,
-  type ServiceCategory,
 } from "@site/content/site";
 
 /** Factual trust points, right under the hero. */
@@ -34,37 +29,6 @@ export function ProofBar() {
         </ul>
       </div>
     </section>
-  );
-}
-
-/** The nine services by result, one line each. */
-export function ServiceGrid() {
-  return (
-    <div className="svg">
-      {(Object.keys(serviceCategories) as ServiceCategory[]).map((c) => (
-        <div key={c} data-reveal>
-          <h3>{categoryOutcomes[c].title}</h3>
-          <ul role="list">
-            {services
-              .filter((s) => s.category === c)
-              .map((s) => (
-                <li key={s.id}>
-                  <TLink to={s.id === "ia" ? "/ia-automatisation" : `/services#${s.id}`}>
-                    <span className="svg__icon">
-                      <ServiceIcon id={s.id} size={24} />
-                    </span>
-                    <span className="svg__text">
-                      <strong>{s.title}</strong>
-                      <small>{s.short}</small>
-                    </span>
-                    <Arrow />
-                  </TLink>
-                </li>
-              ))}
-          </ul>
-        </div>
-      ))}
-    </div>
   );
 }
 

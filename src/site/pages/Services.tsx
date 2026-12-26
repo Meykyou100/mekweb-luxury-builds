@@ -1,48 +1,97 @@
-import { useEffect, useRef, useState } from "react";
-import { CtaBand, PageHero, SectionHead } from "@site/components/Blocks";
+import { useRef, useState } from "react";
+import { CtaBand, SectionHead } from "@site/components/Blocks";
+import { Arrow, Check } from "@site/components/Icons";
+import { Obj, type ObjName } from "@site/components/Obj";
+import { ServiceDemo } from "@site/components/ServiceDemo";
 import { TechStack } from "@site/components/TechStack";
 import { TLink } from "@site/components/Transition";
-import { Arrow, Check } from "@site/components/Icons";
-import { ServiceIcon } from "@site/components/ServiceIcon";
-import { categoryOutcomes, serviceCategories, services, type ServiceCategory } from "@site/content/site";
+import { categoryOutcomes, serviceCategories, services, startingPrice, type Service, type ServiceCategory, type ServiceId } from "@site/content/site";
+import { needOfService, quoteLink, type Choice } from "@site/integrations/quote";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 import { breadcrumbLd, servicesLd, useJsonLd } from "@site/lib/schema";
 
-const groups = (Object.keys(serviceCategories) as ServiceCategory[]).map((c) => ({
-  id: c,
-  label: serviceCategories[c],
-  items: services.filter((s) => s.category === c),
-}));
+const groups = (Object.keys(serviceCategories) as ServiceCategory[]).map((c) => ({ id: c, items: services.filter((s) => s.category === c) }));
+const objects: Record<ServiceId, ObjName> = {
+  vitrine: "site", ecommerce: "boutique", refonte: "refonte", "sur-mesure": "application", crm: "document", ia: "ia", seo: "seo", "design-marketing": "instagram", maintenance: "maintenance",
+};
+const Plus = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M2 8h12" />
+    <path d="M8 2v12" />
+  </svg>
+);
+const titleOf = (id: ServiceId) => services.find((s) => s.id === id)!.title;
 
-/** The category currently under the sticky bar (scroll-spy); null above the first one. */
-function useActiveCategory() {
-  const [active, setActive] = useState<ServiceCategory | null>(null);
-  useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>("[data-cat]")];
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const line = window.innerHeight * 0.4;
-      let current: ServiceCategory | null = null;
-      for (const el of els) if (el.getBoundingClientRect().top <= line) current = el.dataset.cat as ServiceCategory;
-      setActive(current);
-    };
-    const onScroll = () => void (raf ||= requestAnimationFrame(update));
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-  // Keep the active tab visible when the bar scrolls sideways (mobile).
-  useEffect(() => {
-    const tab = document.querySelector<HTMLElement>(".svc-bar__tab.is-active");
-    const bar = tab?.closest<HTMLElement>(".svc-bar__tabs");
-    if (tab && bar) bar.scrollTo({ left: tab.offsetLeft - 16, behavior: "smooth" });
-  }, [active]);
-  return active;
+function Scene({ s, chosen, others, onToggle, onGoal }: { s: Service; chosen?: Choice; others: Choice[]; onToggle: () => void; onGoal: (goal: string) => void }) {
+  const need = needOfService(s.id);
+  const [open, setOpen] = useState(false);
+  return (
+    <article id={s.id} className="svc" aria-labelledby={`${s.id}-t`}>
+      <header className="svc__head" data-reveal>
+        <h3 id={`${s.id}-t`}>{s.title}</h3>
+        <p>{s.benefit}</p>
+      </header>
+      <div className="svc__demo" data-reveal>
+        <ServiceDemo id={s.id} />
+      </div>
+      <div className="svc__body" data-reveal>
+        {/* folded on phones, always open on larger screens */}
+        <button type="button" className="svc__more" aria-expanded={open} aria-controls={`${s.id}-inc`} onClick={() => setOpen(!open)}>
+          Ce qui est inclus <Plus />
+        </button>
+        <div className="svc__details" id={`${s.id}-inc`} data-open={open ? "" : undefined}>
+        <p>{s.description}</p>
+        <ul role="list" className="svc__inc" aria-label="Ce qui est inclus">
+          {s.includes.map((i) => (
+            <li key={i}>
+              <Check size={14} /> {i}
+            </li>
+          ))}
+        </ul>
+        {s.note && <p className="svc__note">{s.note}</p>}
+        </div>
+        <fieldset className="svc__goals">
+          <legend>{need.ask}</legend>
+          <div className="picks">
+            {need.options.map((o) => (
+              <label className="pick" key={o}>
+                <input type="checkbox" checked={!!chosen?.goals.includes(o)} onChange={() => onGoal(o)} />
+                <span>{o}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="svc__go">
+          <TLink to={quoteLink([chosen ?? { service: s.id, goals: [] }, ...others])} className="btn btn--lg" aria-label={`Demander un devis : ${s.title}`}>
+            Demander un devis <Arrow />
+          </TLink>
+          <button type="button" className="svc__add" aria-pressed={!!chosen} onClick={onToggle} aria-describedby={`${s.id}-t`}>
+            {chosen ? (
+              <>
+                <Check size={16} /> Ajouté à votre devis
+              </>
+            ) : (
+              "Ajouter à mon devis"
+            )}
+          </button>
+          <p className="svc__price">
+            {s.id === "vitrine" ? (
+              <TLink to="/tarifs" className="link">
+                Offres {startingPrice}
+              </TLink>
+            ) : s.id === "ia" ? (
+              <TLink to="/ia-automatisation" className="link">
+                Voir des exemples
+              </TLink>
+            ) : (
+              "Prix sur devis"
+            )}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
 }
 
 export default function Services() {
@@ -55,110 +104,53 @@ export default function Services() {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
   useJsonLd("services", [...servicesLd, breadcrumbLd([{ name: "Services", path: "/services" }])]);
-  const active = useActiveCategory();
+  // What the visitor wants, in the order it was chosen: the quote form opens with all of it.
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const toggle = (id: ServiceId) => setChoices((all) => (all.some((c) => c.service === id) ? all.filter((c) => c.service !== id) : [...all, { service: id, goals: [] }]));
+  const goal = (id: ServiceId, g: string) =>
+    setChoices((all) =>
+      all.some((c) => c.service === id)
+        ? all.map((c) => (c.service === id ? { ...c, goals: c.goals.includes(g) ? c.goals.filter((x) => x !== g) : [...c.goals, g] } : c))
+        : [...all, { service: id, goals: [g] }],
+    );
   return (
     <div ref={root}>
-      <PageHero
-        eyebrow="Services"
-        title="Création de sites web au Maroc, de A à Z."
-        lead="Du site web à l’automatisation, jusqu’à vos publications Instagram : chaque service répond à un objectif précis, avec un seul interlocuteur."
-        aside={
-          <nav className="svc-index" aria-label="Catégories de services">
-            {groups.map((g, gi) => (
-              <TLink key={g.id} to={`/services#cat-${g.id}`} className="svc-index__row">
-                <span className="svc-index__n">0{gi + 1}</span>
-                <span className="svc-index__text">
-                  <b>{g.label}</b>
-                  <span>{g.items.map((s) => s.title).join(" · ")}</span>
-                </span>
-                <Arrow />
-              </TLink>
-            ))}
-          </nav>
-        }
-      />
-
-      <nav className="svc-bar" aria-label="Aller à une catégorie">
-        <div className="container svc-bar__inner">
-          <ul role="list" className="svc-bar__tabs">
-            {groups.map((g, gi) => (
-              <li key={g.id}>
-                <TLink to={`/services#cat-${g.id}`} className={`svc-bar__tab${active === g.id ? " is-active" : ""}`} aria-current={active === g.id ? "true" : undefined}>
-                  <span>0{gi + 1}</span> {g.label}
-                </TLink>
-              </li>
-            ))}
-          </ul>
-          <TLink to="/devis" className="btn svc-bar__cta">
-            Demander un devis <Arrow />
-          </TLink>
-        </div>
-      </nav>
-
-      <div className="container">
-        {groups.map((g, gi) => (
-          <section key={g.id} id={`cat-${g.id}`} data-cat={g.id} className="svc-cat" aria-labelledby={`grp-${g.id}`}>
-            <header className="svc-cat__aside">
-              <div className="svc-cat__sticky" data-reveal>
-                <span className="svc-cat__n">
-                  0{gi + 1} / 0{groups.length}
-                </span>
-                <h2 id={`grp-${g.id}`} className="svc-cat__title">
-                  {g.label}
-                </h2>
-                <p className="svc-cat__outcome">
-                  <b>{categoryOutcomes[g.id].title}.</b> {categoryOutcomes[g.id].text}
-                </p>
-                <span className="svc-cat__count">
-                  {g.items.length} service{g.items.length > 1 ? "s" : ""}
-                </span>
-              </div>
-            </header>
-            <div className="svc-cat__list">
-              {g.items.map((s) => (
-                <article key={s.id} id={s.id} className="svc-row" aria-labelledby={`${s.id}-t`}>
-                  <div className="svc-row__head" data-reveal>
-                    <span className="svc-row__icon">
-                      <ServiceIcon id={s.id} size={22} />
-                    </span>
-                    <div>
-                      <span className="svc-row__idx">{s.index}</span>
-                      <h3 id={`${s.id}-t`}>{s.title}</h3>
-                    </div>
-                  </div>
-                  <p className="svc-row__desc" data-reveal>
-                    {s.description}
-                  </p>
-                  <dl className="svc-row__facts" data-reveal>
-                    <div>
-                      <dt>Le résultat</dt>
-                      <dd>{s.benefit}</dd>
-                    </div>
-                    <div>
-                      <dt>Idéal pour</dt>
-                      <dd>{s.idealFor}</dd>
-                    </div>
-                  </dl>
-                  <div className="svc-row__inc" data-reveal>
-                    <p className="svc-row__label">Ce qui est inclus</p>
-                    <ul role="list">
-                      {s.includes.map((i) => (
-                        <li key={i}>
-                          <Check size={14} /> {i}
-                        </li>
-                      ))}
-                    </ul>
-                    {s.note && <p className="svc-row__note">{s.note}</p>}
-                  </div>
-                  <TLink to={`/devis?type=${s.projectType}&service=${s.id}`} className="svc-row__cta" data-reveal>
-                    Démarrer ce projet <Arrow />
+      <section className="svc-hero">
+        <div className="container svc-hero__grid">
+          <div>
+            <h1>Création de sites web au Maroc, de A à Z.</h1>
+            <p className="lead">Regardez ce que vous allez recevoir, cochez ce qu’il vous faut : votre demande de devis se remplit toute seule.</p>
+            <TLink to="/devis" className="btn btn--lg">
+              Demander un devis <Arrow />
+            </TLink>
+          </div>
+          <nav aria-label="Nos services">
+            <ul role="list" className="shelf">
+              {services.map((s) => (
+                <li key={s.id}>
+                  <TLink to={`/services#${s.id}`}>
+                    <Obj name={objects[s.id]} sizes="(min-width: 1000px) 130px, 84px" eager />
+                    <span>{s.title}</span>
                   </TLink>
-                </article>
+                </li>
               ))}
-            </div>
-          </section>
-        ))}
-      </div>
+            </ul>
+          </nav>
+        </div>
+      </section>
+
+      {groups.map((g) => (
+        <section key={g.id} id={`cat-${g.id}`} className="container svc-group" aria-labelledby={`grp-${g.id}`}>
+          <header className="svc-group__head" data-reveal>
+            <h2 id={`grp-${g.id}`}>{categoryOutcomes[g.id].title}</h2>
+            <p className="lead">{categoryOutcomes[g.id].text}</p>
+          </header>
+          {g.items.map((s) => (
+            <Scene key={s.id} s={s} chosen={choices.find((c) => c.service === s.id)} others={choices.filter((c) => c.service !== s.id)} onToggle={() => toggle(s.id)} onGoal={(x) => goal(s.id, x)} />
+          ))}
+        </section>
+      ))}
+
       <section className="section section--ruled" aria-labelledby="tech-title">
         <div className="container">
           <SectionHead
@@ -170,6 +162,20 @@ export default function Services() {
         </div>
       </section>
       <CtaBand title="Vous ne savez pas quel service choisir ?" text="Décrivez votre objectif. Nous vous recommandons la solution la plus adaptée, sans engagement." />
+
+      <div className="dock" data-open={choices.length ? "" : undefined} role="region" aria-label="Votre devis" aria-live="polite">
+        {choices.length > 0 && (
+          <div>
+            <p>
+              <b>Votre devis{choices.length > 1 && ` : ${choices.length} services`}</b>
+              <span>{choices.map((c) => titleOf(c.service)).join(", ")}</span>
+            </p>
+            <TLink to={quoteLink(choices)} className="btn btn--yellow">
+              Continuer <Arrow />
+            </TLink>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

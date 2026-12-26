@@ -22,6 +22,7 @@ import {
   validateQuote,
   QUOTE_STEPS,
   type Quote as Request,
+  type NeedId,
   type QuoteErrors,
 } from "@site/integrations/quote";
 import { newRequestKey, RequestError, requestsEnabled, sendRequest } from "@site/integrations/requests";
@@ -55,7 +56,7 @@ function Sheet({ request, date }: { request: Request; date: string }) {
   const offer = offerOf(q);
   const price = priceOf(q);
   const note = !price ? "" : offer ? "Prix de l’offre" : q.need === "site" ? "Prix de départ" : "Selon votre projet";
-  const lines = [...(offer?.hosting ? ["Domaine et hébergement inclus"] : []), ...q.goals];
+  const lines = [...(offer?.hosting ? ["Domaine et hébergement inclus"] : []), ...q.goals, ...q.also.map((id) => `${needs.find((n) => n.id === id)!.service}, sur devis`)];
   return (
     <div className="est">
       <div className="est__head">
@@ -300,6 +301,14 @@ export default function Quote() {
                         options={need.options.map((o) => ({ id: o, label: o }))}
                         value={q.goals}
                         onChange={(g) => set("goals", q.goals.includes(g) ? q.goals.filter((x) => x !== g) : [...q.goals, g])}
+                      />
+                      <Chips
+                        name="also"
+                        legend="Un autre service avec ?"
+                        multiple
+                        options={needs.filter((n) => n.id !== q.need && n.id !== "inconnu").map((n) => ({ id: n.id, label: n.service }))}
+                        value={q.also}
+                        onChange={(id) => set("also", q.also.some((x) => x === id) ? q.also.filter((x) => x !== id) : [...q.also, id as NeedId])}
                       />
                       {asksSite(q) && (
                         <div className="field">

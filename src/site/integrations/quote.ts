@@ -32,6 +32,8 @@ export type Quote = {
   /** One of the three website offers; "" = to be decided. */
   offer: string;
   goals: string[];
+  /** Other services wanted at the same time. */
+  also: NeedId[];
   /** Address of the current website. */
   site: string;
   delay: string;
@@ -43,7 +45,7 @@ export type Quote = {
   reply: (typeof replies)[number]["id"];
   consent: boolean;
 };
-export const emptyQuote: Quote = { need: "", offer: "", goals: [], site: "", delay: "", message: "", name: "", company: "", phone: "", email: "", reply: "whatsapp", consent: false };
+export const emptyQuote: Quote = { need: "", offer: "", goals: [], also: [], site: "", delay: "", message: "", name: "", company: "", phone: "", email: "", reply: "whatsapp", consent: false };
 
 export const needOf = (q: Quote): Need | undefined => needs.find((n) => n.id === q.need);
 export const offerOf = (q: Quote) => (q.need === "site" ? pricing.websites.find((o) => o.id === q.offer) : undefined);
@@ -62,7 +64,47 @@ export function quoteFromLink(params: URLSearchParams): Quote {
   const id = params.get("offre") ?? own(OFFER_OF_PACK, params.get("pack"));
   const offer = pricing.websites.find((o) => o.id === id);
   if (offer) return { ...emptyQuote, need: "site", offer: offer.id };
-  return { ...emptyQuote, need: own(NEED_OF_SERVICE, params.get("service")) ?? own(NEED_OF_TYPE, params.get("type")) ?? "" };
+  const need = own(NEED_OF_SERVICE, params.get("service")) ?? own(NEED_OF_TYPE, params.get("type"));
+  if (!need) return emptyQuote;
+  // Only positions in our own lists travel in the link, never text.
+  const picked = (n: NeedId, list = "") => {
+    const options: readonly string[] = needs.find((x) => x.id === n)!.options;
+    return options.filter((_, i) => list.split(".").includes(String(i)));
+  };
+  const others = (params.get("avec") ?? "").split(",").flatMap((x) => {
+    const [id, list] = x.split(":");
+    const other = needs.find((n) => n.id === id && n.id !== need && n.id !== "inconnu");
+    return other ? [{ other, goals: picked(other.id, list) }] : [];
+  });
+  return {
+    ...emptyQuote,
+    need,
+    goals: picked(need, params.get("souhaits") ?? ""),
+    also: [...new Set(others.map((o) => o.other.id))],
+    message: others.filter((o) => o.goals.length).map((o) => `${o.other.service} : ${o.goals.join(", ")}.`).join("\n"),
+  };
+}
+
+/** The need behind a service of the catalogue: its question and answers are the ones of the quote. */
+export const needOfService = (id: ServiceId): Need => needs.find((n) => n.id === NEED_OF_SERVICE[id])!;
+export type Choice = { service: ServiceId; goals: string[] };
+/** The quote form, already filled in with what was chosen among the services. The first one leads. */
+export function quoteLink([first, ...rest]: Choice[]): string {
+  const at = (c: Choice) => needOfService(c.service).options.flatMap((o, i) => (c.goals.includes(o) ? [i] : [])).join(".");
+  const main = needOfService(first.service).id;
+  // two services can be the same need (application and CRM): their answers go together
+  const twin = rest.find((c) => needOfService(c.service).id === main);
+  const own = at({ service: first.service, goals: [...first.goals, ...(twin?.goals ?? [])] });
+  const seen = new Set<string>([main]);
+  const others = rest.flatMap((c) => {
+    const id = needOfService(c.service).id;
+    if (seen.has(id)) return [];
+    seen.add(id);
+    const goals = rest.filter((r) => needOfService(r.service).id === id).flatMap((r) => r.goals);
+    const list = at({ service: c.service, goals });
+    return [list ? `${id}:${list}` : id];
+  });
+  return `/devis?service=${first.service}${own && `&souhaits=${own}`}${others.length ? `&avec=${others.join(",")}` : ""}`;
 }
 
 export type QuoteErrors = Partial<Record<keyof Quote, string>>;
@@ -92,6 +134,7 @@ export function cleanQuote(q: Quote): Quote {
     ...q,
     offer: offerOf(q)?.id ?? "",
     goals: q.goals.filter((g) => (need?.options as readonly string[] | undefined)?.includes(g)),
+    also: q.also.filter((id) => id !== q.need),
     site: asksSite(q) ? q.site.trim() : "",
   };
 }
@@ -105,6 +148,7 @@ export function summaryLines(input: Quote): [string, string][] {
       ["Besoin", need?.service],
       ["Offre", offer && `${offer.name} (${offer.price})`],
       ["Souhaits", q.goals.join(", ")],
+      ["Avec", q.also.map((id) => needs.find((n) => n.id === id)!.service).join(", ")],
       ["Site actuel", q.site],
       ["Délai", q.delay],
       ["Message", q.message],

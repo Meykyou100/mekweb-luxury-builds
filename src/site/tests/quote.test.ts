@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanQuote, emptyQuote, needs, priceOf, quoteFromLink, quoteRequest, quoteText, quoteWhatsapp, summaryLines, validateQuote, type Quote } from "../integrations/quote";
+import { cleanQuote, emptyQuote, needs, priceOf, quoteFromLink, quoteLink, quoteRequest, quoteText, quoteWhatsapp, summaryLines, validateQuote, type Quote } from "../integrations/quote";
 
 const filled: Quote = { ...emptyQuote, need: "site", offer: "professionnel", goals: ["Recevoir des demandes"], delay: "Dans le mois", name: "Test Person", company: "Atelier Test", phone: "+212 600 000 000", consent: true };
 const link = (search: string) => quoteFromLink(new URLSearchParams(search));
@@ -52,5 +52,25 @@ describe("quote content", () => {
     expect(r.details).toContainEqual(["Offre", "Site professionnel (4 000 DH)"]);
     expect(quoteWhatsapp(filled)).toContain("https://wa.me/212708465603?text=");
     expect(quoteText(filled)).toContain("• Entreprise : Atelier Test");
+  });
+});
+
+describe("from the services to the quote", () => {
+  const open = (choices: Parameters<typeof quoteLink>[0]) => quoteFromLink(new URL(quoteLink(choices), "https://x.ma").searchParams);
+  it("arrives with the service and the answers already given", () => {
+    expect(open([{ service: "vitrine", goals: ["Recevoir des demandes", "Être trouvé sur Google"] }])).toMatchObject({ need: "site", goals: ["Recevoir des demandes", "Être trouvé sur Google"], also: [], message: "" });
+  });
+  it("keeps the other services, and what was asked of them", () => {
+    const q = open([{ service: "ecommerce", goals: [] }, { service: "seo", goals: ["La vitesse du site"] }, { service: "maintenance", goals: [] }]);
+    expect(q).toMatchObject({ need: "boutique", also: ["seo", "maintenance"], message: "SEO : La vitesse du site." });
+    expect(summaryLines(q)).toContainEqual(["Avec", "SEO, Maintenance"]);
+  });
+  it("joins an application and a CRM, which are one need", () => {
+    expect(open([{ service: "crm", goals: ["Stock"] }, { service: "sur-mesure", goals: ["Équipe"] }])).toMatchObject({ need: "application", goals: ["Stock", "Équipe"], also: [] });
+    expect(open([{ service: "seo", goals: [] }, { service: "crm", goals: ["Stock"] }, { service: "sur-mesure", goals: ["Équipe"] }])).toMatchObject({ also: ["application"], message: "Application ou CRM : Stock, Équipe." });
+  });
+  it("ignores a link that was tampered with", () => {
+    expect(link("service=seo&souhaits=99.<b>&avec=seo,inconnu,x:1,boutique:0.0")).toMatchObject({ need: "seo", goals: [], also: ["boutique"], message: "Boutique en ligne : Paiement par carte." });
+    expect(link("avec=seo")).toMatchObject({ need: "", also: [] });
   });
 });

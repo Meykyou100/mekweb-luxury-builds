@@ -11,7 +11,8 @@ import { ProjectCard } from "@site/components/ProjectCard";
 import { business, homeFaq, projects } from "@site/content/site";
 import { Faq } from "@site/components/Faq";
 import { GoogleRating } from "@site/components/GoogleRating";
-import { LatestPosts, PricingPreview, ProofBar, ServiceGrid } from "@site/components/HomeSections";
+import { LatestPosts, PricingPreview, ProofBar } from "@site/components/HomeSections";
+import { ServiceShowcase } from "@site/components/ServiceShowcase";
 import { ReviewsSection } from "@site/components/Reviews";
 import { photos } from "@site/content/photos";
 import { Img } from "@site/components/Photo";
@@ -122,15 +123,15 @@ export default function Home() {
 
       <ProofBar />
 
-      {/* ---------- Services, by result ---------- */}
+      {/* ---------- Services, shown at work ---------- */}
       <section className="section section--dark" aria-labelledby="svc-title" data-zone="services">
         <div className="container">
           <SectionHead
             eyebrow="Services"
-            title={<span id="svc-title">Des solutions pensées pour vos résultats</span>}
-            lead="Neuf expertises, un seul interlocuteur. Nous nous occupons de la technique."
+            title={<span id="svc-title">Voyez ce que vous allez recevoir</span>}
+            lead="Neuf services, un seul interlocuteur. Choisissez le vôtre et demandez votre devis en une minute."
           />
-          <ServiceGrid />
+          <ServiceShowcase />
         </div>
       </section>
 
