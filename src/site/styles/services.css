@@ -224,7 +224,7 @@
 @media (min-width: 1000px) { .svc-group__head { grid-template-columns: 1.5fr 1fr; align-items: end; gap: 4rem; } }
 
 .svc { display: grid; gap: 1.25rem; padding-block: clamp(2rem, 3.6vw, 4rem); }
-.reduce-motion .svc { scroll-margin-top: 60px; } /* smooth scrolling already leaves room for the header */
+.svc, [id^="cat-"] { scroll-margin-top: 90px; } /* room for the header */
 .svc + .svc { border-top: 1px solid var(--line); }
 .svc:last-child { padding-bottom: clamp(3rem, 6vw, 7rem); }
 .svc__head h3 { font-size: var(--fs-xl); line-height: 1; }

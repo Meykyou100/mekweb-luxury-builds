@@ -14,15 +14,37 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const lenis = useLenis();
   const curtain = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const trip = useRef(0);
 
   const scrollTo = useCallback(
     (hash: string | undefined, immediate: boolean) => {
       const el = hash ? document.getElementById(hash) : null;
-      if (lenis) lenis.scrollTo(el ?? 0, { immediate, offset: el ? -90 : 0, force: true });
+      if (lenis) {
+        lenis.resize(); // a page that has just appeared is longer than the one Lenis measured
+        // 90px for the header, minus the room the element already asks for
+        const room = el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0;
+        lenis.scrollTo(el ?? 0, { immediate, offset: el ? Math.min(0, room - 90) : 0, force: true });
+      }
       else if (el) el.scrollIntoView();
       else window.scrollTo(0, 0);
     },
     [lenis],
+  );
+
+  /** After a page change: the top, then the section asked for as soon as the page has loaded. */
+  const arrive = useCallback(
+    (hash: string | undefined) => {
+      const mine = ++trip.current;
+      const until = performance.now() + 8000;
+      scrollTo(undefined, true);
+      const look = () => {
+        if (!hash || mine !== trip.current) return;
+        if (document.getElementById(hash)) scrollTo(hash, true);
+        else if (performance.now() < until) requestAnimationFrame(look);
+      };
+      look();
+    },
+    [scrollTo],
   );
 
   const go = useCallback<Go>(
@@ -36,7 +58,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const finish = () => {
         navigate(to);
         requestAnimationFrame(() => {
-          scrollTo(hash, true);
+          arrive(hash);
           document.getElementById("main")?.focus({ preventScroll: true });
         });
       };
@@ -52,7 +74,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         .set(panels, { transformOrigin: "top" }, "+=0.08")
         .to(panels, { scaleY: 0, duration: 0.65, ease: "expo.inOut", stagger: -0.06 });
     },
-    [location.pathname, navigate, scrollTo],
+    [location.pathname, navigate, scrollTo, arrive],
   );
 
   return (
