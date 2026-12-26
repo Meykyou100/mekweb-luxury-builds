@@ -1,7 +1,7 @@
 import type { PostCard } from "@site/integrations/content-types";
 
-/** Photos sent from /admin exist in two sizes: name.webp and name-640.webp (or .jpg). */
-export const smallCover = (url: string) => url.replace(/(\/site-media\/.+)\.(webp|jpg)$/, "$1-640.$2");
+/** Photos sent from /admin, and those of public/articles, exist in two sizes: name.webp and name-640.webp (or .jpg). */
+export const smallCover = (url: string) => url.replace(/(\/(?:site-media|articles)\/.+)\.(webp|jpg)$/, "$1-640.$2");
 
 export function PostCover({ post, sizes, priority }: { post: Pick<PostCard, "cover" | "cover_alt">; sizes: string; priority?: boolean }) {
   const small = smallCover(post.cover);
