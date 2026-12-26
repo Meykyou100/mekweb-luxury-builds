@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { SectionHead } from "./Blocks";
 import { TLink } from "./Transition";
 import { Arrow } from "./Icons";
+import { VoiceReview } from "./VoiceReview";
 import { useContent } from "@site/integrations/content";
 import type { Review } from "@site/integrations/content-types";
 import { clientLogos } from "@site/content/site";
@@ -42,14 +43,14 @@ export function ReviewCard({ r }: { r: Review }) {
   );
 }
 
-/** Published reviews on other pages. Shows nothing until there is at least one. */
-export function ReviewsSection({ limit = 4, ruled = true }: { limit?: number; ruled?: boolean }) {
+/** Published reviews on other pages, after the voice message when `voice` is set. Shows nothing until there is something to show. */
+export function ReviewsSection({ limit = 4, ruled = true, voice = false }: { limit?: number; ruled?: boolean; voice?: boolean }) {
   const { data } = useContent("reviews");
   const root = useRef<HTMLElement>(null);
   useReveal(root, [data]); // the section arrives after the rest of the page
-  if (!data?.length && !clientLogos.length) return null;
+  if (!voice && !data?.length && !clientLogos.length) return null;
   return (
-    <section ref={root} className={`section${ruled ? " section--ruled" : ""}`} aria-labelledby="proof-title">
+    <section ref={root} className={`section${ruled ? " section--ruled" : ""}${voice ? " section--voice" : ""}`} aria-labelledby="proof-title">
       <div className="container">
         <SectionHead eyebrow="Avis clients" title={<span id="proof-title">Ce que disent nos clients</span>} />
         {clientLogos.length > 0 && (
@@ -59,6 +60,7 @@ export function ReviewsSection({ limit = 4, ruled = true }: { limit?: number; ru
             ))}
           </ul>
         )}
+        {voice && <VoiceReview />}
         {data && data.length > 0 && (
           <>
             <div className="reviews">

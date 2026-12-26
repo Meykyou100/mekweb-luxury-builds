@@ -24,7 +24,7 @@ async function sitemap() {
   const newest = posts.map((p) => p.updated_at).sort().at(-1);
   const entries: [string, string | undefined][] = [
     ...(posts.length ? ([["/blog", newest]] as [string, string | undefined][]) : []),
-    ...(reviews.length ? ([["/avis", reviews[0].submitted_at]] as [string, string | undefined][]) : []),
+    ["/avis", reviews[0]?.submitted_at], // always there: the page opens on a client's voice message
     ...posts.map((p): [string, string] => [`/blog/${p.slug}`, p.updated_at]),
   ];
   const xml = entries.map(([p, date]) => `  <url><loc>${SITE}${p}</loc>${date ? `<lastmod>${date.slice(0, 10)}</lastmod>` : ""}</url>`).join("\n");

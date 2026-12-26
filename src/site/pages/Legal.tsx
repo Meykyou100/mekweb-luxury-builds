@@ -29,6 +29,7 @@ export function Privacy() {
             <li>via le formulaire de demande de devis : nom, entreprise, e-mail, téléphone, ville, et les informations décrivant votre projet ;</li>
             <li>via le formulaire de contact : nom, téléphone, e-mail, jour souhaité pour l’appel et votre message ;</li>
             <li>via votre lien personnel pour donner un avis : votre note, votre texte, votre nom et votre entreprise. Ils sont publiés sur ce site après relecture, et retirés sur simple demande ;</li>
+            <li>via un message vocal d’avis : votre voix, votre prénom et votre entreprise, publiés avec votre accord et retirés sur simple demande ;</li>
             <li>lorsque vous nous contactez par WhatsApp, e-mail, téléphone ou Instagram : les informations contenues dans vos messages.</li>
           </ul>
           <p>Pour limiter les envois abusifs, une empreinte chiffrée de votre adresse IP peut être enregistrée avec votre demande. L’adresse elle-même n’est pas conservée.</p>

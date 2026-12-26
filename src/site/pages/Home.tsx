@@ -158,7 +158,7 @@ export default function Home() {
 
       <PricingPreview />
 
-      <ReviewsSection limit={2} />
+      <ReviewsSection limit={2} voice />
 
       <LatestPosts />
 
