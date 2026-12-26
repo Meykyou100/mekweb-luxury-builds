@@ -1,5 +1,3 @@
-import { siInstagram } from "simple-icons";
-
 type P = { size?: number };
 
 export const Arrow = ({ size = 16 }: P) => (
@@ -25,11 +23,5 @@ export const Wallet = ({ size = 20 }: P) => (
 export const Check = ({ size = 16 }: P) => (
   <svg className="check" width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-export const Instagram = ({ size = 24 }: P) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d={siInstagram.path} />
   </svg>
 );

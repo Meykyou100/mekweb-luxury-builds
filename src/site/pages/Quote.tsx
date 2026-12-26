@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, CircleHelp, Globe, LayoutDashboard, Mail, Phone, RefreshCw, SearchCheck, ShieldCheck, ShoppingBag, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import { BrandLogo } from "@site/components/BrandLogo";
-import { Arrow, Check, Instagram, WhatsApp } from "@site/components/Icons";
+import { Arrow, Check, WhatsApp } from "@site/components/Icons";
+import { Obj } from "@site/components/Obj";
 import { TLink } from "@site/components/Transition";
 import { business, pricing } from "@site/content/site";
 import {
   asksSite,
-  budgetsFor,
   cleanQuote,
   delays,
   needOf,
   needs,
   offerOf,
+  priceOf,
   quoteFromLink,
   quoteMailto,
   quoteRequest,
@@ -20,7 +21,6 @@ import {
   replies,
   validateQuote,
   QUOTE_STEPS,
-  type NeedId,
   type Quote as Request,
   type QuoteErrors,
 } from "@site/integrations/quote";
@@ -29,19 +29,6 @@ import { useLenis } from "@site/lib/SmoothScroll";
 import { track } from "@site/lib/analytics";
 import { useSeo } from "@site/lib/seo";
 
-const line = (Icon: LucideIcon) => <Icon size={26} strokeWidth={1.6} aria-hidden="true" />;
-const NEED_ICONS: Record<NeedId, ReactNode> = {
-  site: line(Globe),
-  boutique: line(ShoppingBag),
-  refonte: line(RefreshCw),
-  application: line(LayoutDashboard),
-  ia: line(Sparkles),
-  seo: line(SearchCheck),
-  instagram: <Instagram size={24} />,
-  maintenance: line(ShieldCheck),
-  inconnu: line(CircleHelp),
-};
-const REPLY_ICONS = { whatsapp: <WhatsApp size={20} />, email: <Mail size={20} strokeWidth={1.7} aria-hidden="true" />, telephone: <Phone size={19} strokeWidth={1.7} aria-hidden="true" /> };
 const TITLES = ["De quoi avez-vous besoin ?", "Quelques détails", "Où vous répondre ?"];
 const today = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -66,8 +53,8 @@ function Sheet({ request, date }: { request: Request; date: string }) {
   const q = cleanQuote(request);
   const need = needOf(q);
   const offer = offerOf(q);
-  const price = offer?.price ?? need?.price;
-  const note = !price ? "" : offer ? "Prix de l’offre" : price.startsWith("dès") ? "Prix de départ" : /\d/.test(price) ? "Prix mensuel" : "Selon votre projet";
+  const price = priceOf(q);
+  const note = !price ? "" : offer ? "Prix de l’offre" : q.need === "site" ? "Prix de départ" : "Selon votre projet";
   const lines = [...(offer?.hosting ? ["Domaine et hébergement inclus"] : []), ...q.goals];
   return (
     <div className="est">
@@ -100,7 +87,7 @@ function Sheet({ request, date }: { request: Request; date: string }) {
         ))}
       </ul>
       <p className="est__total" key={price}>
-        <span>{note || "Votre prix s’affiche ici"}</span>
+        <span>{note || "Votre projet s’affiche ici"}</span>
         {price && <strong>{price}</strong>}
       </p>
       <p className="est__foot">Le devis définitif vous est envoyé après étude de votre demande.</p>
@@ -197,7 +184,6 @@ export default function Quote() {
   };
 
   const need = needOf(q);
-  const budgets = budgetsFor(q);
   const error = (k: keyof Request) =>
     errors[k] && (
       <p className="error" id={`q-${k}-err`} role="alert">
@@ -272,9 +258,9 @@ export default function Quote() {
                           <label className="need" key={n.id}>
                             <input type="radio" name="need" value={n.id} checked={q.need === n.id} onChange={() => set("need", n.id)} />
                             <span>
-                              {NEED_ICONS[n.id]}
+                              <Obj name={n.id} sizes="96px" eager />
                               <b>{n.label}</b>
-                              <small>{n.id === "inconnu" ? "On en parle ensemble" : n.price}</small>
+                              <small>{n.hint}</small>
                             </span>
                           </label>
                         ))}
@@ -322,7 +308,6 @@ export default function Quote() {
                           {error("site")}
                         </div>
                       )}
-                      {budgets.length > 0 && <Chips name="budget" legend="Votre budget" options={budgets} value={[q.budget]} onChange={(v) => set("budget", v)} />}
                       <Chips name="delay" legend="Pour quand ?" options={delays.map((d) => ({ id: d, label: d }))} value={[q.delay]} onChange={(v) => set("delay", v)} />
                       <div className="field">
                         <label htmlFor="q-message">Votre projet en quelques mots</label>
@@ -340,7 +325,7 @@ export default function Quote() {
                             <label className="reply" key={r.id}>
                               <input type="radio" name="reply" value={r.id} checked={q.reply === r.id} onChange={() => set("reply", r.id)} />
                               <span>
-                                {REPLY_ICONS[r.id]}
+                                <Obj name={r.id} sizes="44px" eager />
                                 {r.label}
                               </span>
                             </label>

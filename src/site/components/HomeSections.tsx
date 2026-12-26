@@ -12,7 +12,6 @@ import {
   proofPoints,
   serviceCategories,
   services,
-  startingPrice,
   whyUs,
   type ServiceCategory,
 } from "@site/content/site";
@@ -38,7 +37,7 @@ export function ProofBar() {
   );
 }
 
-/** The nine services by result, one line each, with their starting price. */
+/** The nine services by result, one line each. */
 export function ServiceGrid() {
   return (
     <div className="svg">
@@ -56,7 +55,7 @@ export function ServiceGrid() {
                     </span>
                     <span className="svg__text">
                       <strong>{s.title}</strong>
-                      <small>{startingPrice(s.id)}</small>
+                      <small>{s.short}</small>
                     </span>
                     <Arrow />
                   </TLink>

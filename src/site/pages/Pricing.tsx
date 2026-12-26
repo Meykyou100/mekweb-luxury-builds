@@ -30,11 +30,6 @@ function RateRow({ r }: { r: ServiceRate }) {
         </h3>
         <p className="rate__detail">{r.detail}</p>
       </div>
-      <p className="rate__price">
-        {r.prefix && <span className="rate__prefix">{r.prefix}</span>}
-        <span className={/\d/.test(r.price) ? "rate__amount" : "rate__amount rate__amount--quote"}>{r.price}</span>
-        {r.unit && <span className="rate__unit">{r.unit}</span>}
-      </p>
       <TLink to={`/devis?type=${s.projectType}&service=${s.id}`} className="rate__cta" aria-label={`Demander un devis : ${s.title}`}>
         <span>Demander un devis</span> <Arrow />
       </TLink>
@@ -45,7 +40,7 @@ function RateRow({ r }: { r: ServiceRate }) {
 export default function Pricing() {
   useSeo({
     title: "Prix d’un site web au Maroc — Tarifs",
-    description: `Tarifs MekWeb Agency : site vitrine ${vitrine.price}, site professionnel ${pro.price} et site d’entreprise ${entreprise.price} avec domaine et hébergement. E-commerce dès 4 800 DH, CRM dès 5 000 DH, automatisation IA dès 2 500 DH.`,
+    description: `Tarifs MekWeb Agency : site vitrine ${vitrine.price}, site professionnel ${pro.price} et site d’entreprise ${entreprise.price} avec domaine et hébergement. E-commerce, applications, IA et SEO : devis gratuit.`,
     path: "/tarifs",
   });
   const root = useRef<HTMLDivElement>(null);
@@ -57,8 +52,8 @@ export default function Pricing() {
     <div ref={root}>
       <PageHero
         eyebrow="Tarifs"
-        title="Des tarifs clairs, service par service."
-        lead="Chaque prix est affiché avant de commencer. Choisissez votre offre, nous vous envoyons un devis détaillé et vous validez chaque étape."
+        title="Trois sites, trois prix clairs."
+        lead="Un prix fixe pour chaque site. Pour une boutique, une application ou un suivi mensuel, nous vous envoyons un devis gratuit, adapté à votre besoin."
         aside={
           <nav className="price-jump" aria-label="Catégories de tarifs">
             <a href="#sites-web">
@@ -67,11 +62,11 @@ export default function Pricing() {
             </a>
             <a href="#projets">
               <span>Projets digitaux</span>
-              <b>dès 2 500 DH</b>
+              <b>Sur devis</b>
             </a>
             <a href="#mensuel">
               <span>Accompagnement mensuel</span>
-              <b>dès 500 DH / mois</b>
+              <b>Sur devis</b>
             </a>
           </nav>
         }
@@ -125,6 +120,8 @@ export default function Pricing() {
               </article>
             ))}
           </div>
+
+          <p className="offers__note">{pricing.currencyNote}</p>
 
           <PaymentTerms />
 
@@ -180,7 +177,7 @@ export default function Pricing() {
           <SectionHead
             eyebrow="Projets digitaux"
             title={<span id="proj-title">Boutiques, outils et automatisation</span>}
-            lead="Un prix de départ clair. Le devis final dépend de vos fonctionnalités : vous le recevez et le validez avant tout développement."
+            lead="Le prix dépend de vos fonctionnalités. Vous recevez un devis détaillé et vous le validez avant tout développement."
           />
           <ul className="rates" role="list">
             {pricing.projects.map((r) => (
@@ -196,7 +193,7 @@ export default function Pricing() {
           <SectionHead
             eyebrow="Accompagnement mensuel"
             title={<span id="month-title">Votre présence en ligne, suivie chaque mois</span>}
-            lead="Des services mensuels pour rester visible, actif sur Instagram et toujours à jour."
+            lead="Des services mensuels pour rester visible, actif sur Instagram et toujours à jour. Le devis est gratuit."
           />
           <div className="monthly">
             {pricing.monthly.map((r) => {
@@ -209,9 +206,6 @@ export default function Pricing() {
                   <h3 id={`m-${s.id}`} className="month__name">
                     {s.title}
                   </h3>
-                  <p className="month__price">
-                    {r.price} <span>{r.unit}</span>
-                  </p>
                   <p className="month__detail">{r.detail}</p>
                   <ul role="list" className="month__inc">
                     {s.includes.slice(0, 4).map((x) => (
@@ -221,13 +215,12 @@ export default function Pricing() {
                     ))}
                   </ul>
                   <TLink to={`/devis?type=${s.projectType}&service=${s.id}`} className="btn btn--ghost">
-                    Démarrer <Arrow />
+                    Demander un devis <Arrow />
                   </TLink>
                 </article>
               );
             })}
           </div>
-          <p className="monthly__note">{pricing.currencyNote}</p>
         </div>
       </section>
 

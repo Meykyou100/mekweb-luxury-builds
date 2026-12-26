@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarCheck, FileText, Mail, MessageSquareText, Moon, Phone, Sun, Sunrise, Video, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
 import { SectionHead } from "@site/components/Blocks";
 import { Calendar } from "@site/components/Calendar";
 import { TLink } from "@site/components/Transition";
 import { Faq } from "@site/components/Faq";
-import { Arrow, Instagram, WhatsApp } from "@site/components/Icons";
+import { Arrow, WhatsApp } from "@site/components/Icons";
+import { Obj, type ObjName } from "@site/components/Obj";
 import { IncomingCall } from "@site/components/IncomingCall";
 import { ReviewsSection } from "@site/components/Reviews";
 import { business, homeFaq, services } from "@site/content/site";
@@ -28,19 +29,15 @@ import { contactEvent, contactKind } from "@site/lib/contactEvents";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
-const icon = (Icon: LucideIcon, size = 22) => <Icon size={size} strokeWidth={1.7} aria-hidden="true" />;
-const MEANS: Record<Booking["type"], { icon: ReactNode; text: string }> = {
-  telephone: { icon: icon(Phone, 26), text: "Un appel classique" },
-  whatsapp: { icon: <WhatsApp size={28} />, text: "Gratuit, même de l’étranger" },
-  visio: { icon: icon(Video, 28), text: "Face à face, à l’écran" },
-};
-const MOMENT_ICONS = { matin: icon(Sunrise, 20), "apres-midi": icon(Sun, 20), soir: icon(Moon, 19) };
+const MEANS: Record<Booking["type"], string> = { telephone: "Un appel classique", whatsapp: "Gratuit, même de l’étranger", visio: "Face à face, à l’écran" };
+const moment = (Icon: LucideIcon) => <Icon size={20} strokeWidth={1.7} aria-hidden="true" />;
+const MOMENT_ICONS = { matin: moment(Sunrise), "apres-midi": moment(Sun), soir: moment(Moon) };
 
-const channels: { id: string; icon: ReactNode; label: string; value: string; href: string; external?: boolean; copy?: boolean }[] = [
-  { id: "whatsapp", icon: <WhatsApp size={26} />, label: "WhatsApp", value: business.phones[0].display, href: business.whatsappQuote, external: true, copy: true },
-  { id: "email", icon: icon(Mail, 23), label: "E-mail", value: business.email, href: `mailto:${business.email}`, copy: true },
-  { id: "telephone", icon: icon(Phone), label: "Téléphone", value: business.phones[1].display, href: `tel:${business.phones[1].tel}`, copy: true },
-  { id: "instagram", icon: <Instagram size={23} />, label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
+const channels: { id: ObjName; label: string; value: string; href: string; external?: boolean; copy?: boolean }[] = [
+  { id: "whatsapp", label: "WhatsApp", value: business.phones[0].display, href: business.whatsappQuote, external: true, copy: true },
+  { id: "email", label: "E-mail", value: business.email, href: `mailto:${business.email}`, copy: true },
+  { id: "telephone", label: "Téléphone", value: business.phones[1].display, href: `tel:${business.phones[1].tel}`, copy: true },
+  { id: "compte-instagram", label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
 ];
 
 function CopyButton({ value, href }: { value: string; href: string }) {
@@ -254,7 +251,7 @@ function BookCall() {
       <div className="booking__send">
         <p className="booking__sentence" aria-live="polite">
           <span className="booking__means" aria-hidden="true">
-            {MEANS[b.type].icon}
+            <Obj name={b.type} sizes="56px" />
           </span>
           <span>{sentence || "Choisissez un jour dans le calendrier"}</span>
         </p>
@@ -306,9 +303,9 @@ function BookCall() {
                 <label className={`mean mean--${t.id}`} key={t.id}>
                   <input type="radio" name="type" value={t.id} checked={b.type === t.id} onChange={() => set("type", t.id)} />
                   <span>
-                    <i>{MEANS[t.id].icon}</i>
+                    <Obj name={t.id} sizes="(max-width: 559px) 84px, 110px" eager />
                     <b>{t.label}</b>
-                    <small>{MEANS[t.id].text}</small>
+                    <small>{MEANS[t.id]}</small>
                   </span>
                 </label>
               ))}
@@ -326,10 +323,10 @@ function BookCall() {
 
 /** In order: this is what happens after the form is sent. */
 const next = [
-  { icon: icon(CalendarCheck, 24), title: "Vous choisissez un jour", text: "Un jour, un moment, un numéro. C’est tout ce qu’il nous faut pour commencer." },
-  { icon: icon(MessageSquareText, 24), title: "Nous confirmons l’heure", text: "Vous recevez un message avec l’heure exacte. Si elle ne vous va pas, répondez simplement." },
-  { icon: icon(FileText, 24), title: "Nous parlons de votre projet", text: "30 minutes, au téléphone, sur WhatsApp ou en visio. Ensuite, vous recevez un devis clair, sans engagement." },
-];
+  { obj: "calendrier", title: "Vous choisissez un jour", text: "Un jour, un moment, un numéro. C’est tout ce qu’il nous faut pour commencer." },
+  { obj: "confirme", title: "Nous confirmons l’heure", text: "Vous recevez un message avec l’heure exacte. Si elle ne vous va pas, répondez simplement." },
+  { obj: "document", title: "Nous parlons de votre projet", text: "30 minutes, au téléphone, sur WhatsApp ou en visio. Ensuite, vous recevez un devis clair, sans engagement." },
+] satisfies { obj: ObjName; title: string; text: string }[];
 const FAQ_KEYS = ["Combien de temps", "textes ni mes photos", "modalités de paiement", "Où est située"];
 const faq = FAQ_KEYS.flatMap((k) => homeFaq.filter((f) => f.q.includes(k)));
 
@@ -352,7 +349,7 @@ export default function Contact() {
           <ol className="next" role="list">
             {next.map((s) => (
               <li key={s.title}>
-                <span aria-hidden="true">{s.icon}</span>
+                <Obj name={s.obj} sizes="(max-width: 899px) 72px, 150px" />
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
@@ -372,7 +369,7 @@ export default function Contact() {
             {channels.map((c) => (
               <li key={c.id}>
                 <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  <span className={`reach__icon reach__icon--${c.id}`}>{c.icon}</span>
+                  <Obj name={c.id} sizes="64px" />
                   <span>
                     <small>{c.label}</small>
                     <strong>{c.value}</strong>

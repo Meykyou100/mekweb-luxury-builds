@@ -275,14 +275,9 @@ export type WebsiteOffer = {
   projectType: "showcase" | "corporate";
 };
 
+/** Everything but the three websites is quoted: no price is shown on the site. */
 export type ServiceRate = {
   service: ServiceId;
-  /** "4 800 DH", or "Sur devis" when the price depends entirely on the project. */
-  price: string;
-  /** Shown before the price ("À partir de"). Empty for a fixed price or a quote. */
-  prefix: string;
-  /** "/ mois" for recurring services. */
-  unit: string;
   detail: string;
 };
 
@@ -338,16 +333,16 @@ export const pricing = {
     { label: "Fonctionnalités selon votre besoin", in: [false, false, true] },
   ],
   projects: [
-    { service: "ecommerce", price: "4 800 DH", prefix: "À partir de", unit: "", detail: "Catalogue, panier, commande et paiement." },
-    { service: "crm", price: "5 000 DH", prefix: "À partir de", unit: "", detail: "Clients, prospects et devis dans un seul outil." },
-    { service: "ia", price: "2 500 DH", prefix: "À partir de", unit: "", detail: "Assistants et automatisations pour gagner du temps." },
-    { service: "refonte", price: "Sur devis", prefix: "", unit: "", detail: "Selon l’état et la taille de votre site actuel." },
-    { service: "sur-mesure", price: "Sur devis", prefix: "", unit: "", detail: "Applications et plateformes conçues autour de votre métier." },
+    { service: "ecommerce", detail: "Catalogue, panier, commande et paiement." },
+    { service: "crm", detail: "Clients, prospects et devis dans un seul outil." },
+    { service: "ia", detail: "Assistants et automatisations pour gagner du temps." },
+    { service: "refonte", detail: "Selon l’état et la taille de votre site actuel." },
+    { service: "sur-mesure", detail: "Applications et plateformes conçues autour de votre métier." },
   ] satisfies ServiceRate[],
   monthly: [
-    { service: "seo", price: "1 500 DH", prefix: "", unit: "/ mois", detail: "Audit, vitesse, balises et recommandations de contenu." },
-    { service: "design-marketing", price: "2 000 DH", prefix: "", unit: "/ mois", detail: "Posts et carrousels Instagram, avec leurs textes." },
-    { service: "maintenance", price: "500 DH", prefix: "", unit: "/ mois", detail: "Mises à jour, sauvegardes, surveillance et support." },
+    { service: "seo", detail: "Audit, vitesse, balises et recommandations de contenu." },
+    { service: "design-marketing", detail: "Posts et carrousels Instagram, avec leurs textes." },
+    { service: "maintenance", detail: "Mises à jour, sauvegardes, surveillance et support." },
   ] satisfies ServiceRate[],
   /** Payment flexibility: no fixed deposit, instalments by mutual agreement, always written in the quote. */
   payment: {
@@ -357,22 +352,17 @@ export const pricing = {
     points: ["Acompte personnalisé", "Paiement échelonné possible", "Conditions transparentes définies dans le devis"],
   },
   faq: [
-    { q: "Comment est calculé le prix final ?", a: "Les prix affichés correspondent à chaque offre. Pour les projets sur mesure, le prix dépend des fonctionnalités et des contenus à produire : après un premier échange, nous vous envoyons un devis détaillé." },
+    { q: "Comment est calculé le prix final ?", a: "Les trois offres de site ont un prix fixe. Pour le reste (boutique, application, IA, visibilité, maintenance), le prix dépend de votre besoin : après un premier échange, nous vous envoyons un devis détaillé." },
     { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
     { q: "Le nom de domaine et l’hébergement sont-ils inclus ?", a: "Oui, à partir du Site professionnel (4 000 DH) et pour le Site d’entreprise (5 000 DH). Pour le Site vitrine, nous les précisons dans le devis." },
-    { q: "La maintenance est-elle incluse ?", a: "La maintenance est proposée séparément, à 500 DH par mois : mises à jour, sauvegardes, surveillance et support." },
+    { q: "La maintenance est-elle incluse ?", a: "La maintenance est proposée séparément, sur devis : mises à jour, sauvegardes, surveillance et support." },
     { q: "Travaillez-vous avec des clients hors du Maroc ?", a: "Oui. Basés au Maroc, nous travaillons à distance avec des clients partout dans le monde. Le devis peut être établi dans votre devise." },
     { q: "Que dois-je préparer avant de demander un devis ?", a: "Une idée de vos objectifs, de vos pages et de vos contenus suffit. Nous vous aidons à préciser le reste." },
   ],
 };
 
-/** "dès 4 800 DH", "1 500 DH / mois" or "Sur devis". */
-export function startingPrice(id: ServiceId): string {
-  if (id === "vitrine") return `dès ${pricing.websites[0].price}`;
-  const rate = [...pricing.projects, ...pricing.monthly].find((r) => r.service === id);
-  if (!rate || !/\d/.test(rate.price)) return "Sur devis";
-  return rate.unit ? `${rate.price} ${rate.unit}` : `dès ${rate.price}`;
-}
+/** "dès 2 300 DH": the lowest of the three website prices. */
+export const startingPrice = `dès ${pricing.websites[0].price}`;
 
 /** Automation use-cases described as capabilities, not past results. */
 export const aiUseCases = [
@@ -512,7 +502,7 @@ export const homeFaq = [
   { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
   {
     q: "Combien coûte la création d’un site web au Maroc ?",
-    a: "Chez MekWeb Agency, un site vitrine coûte 2 300 DH. Le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH) incluent le nom de domaine et l’hébergement. Une boutique e-commerce commence à 4 800 DH, un CRM à 5 000 DH et une automatisation IA à 2 500 DH.",
+    a: "Chez MekWeb Agency, un site vitrine coûte 2 300 DH. Le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH) incluent le nom de domaine et l’hébergement. Une boutique en ligne, une application ou une automatisation IA se chiffre sur devis, selon votre besoin.",
   },
   {
     q: "Où est située votre agence web ?",

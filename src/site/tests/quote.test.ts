@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetsFor, cleanQuote, emptyQuote, needs, quoteFromLink, quoteRequest, quoteText, quoteWhatsapp, summaryLines, validateQuote, type Quote } from "../integrations/quote";
+import { cleanQuote, emptyQuote, needs, priceOf, quoteFromLink, quoteRequest, quoteText, quoteWhatsapp, summaryLines, validateQuote, type Quote } from "../integrations/quote";
 
 const filled: Quote = { ...emptyQuote, need: "site", offer: "professionnel", goals: ["Recevoir des demandes"], delay: "Dans le mois", name: "Test Person", company: "Atelier Test", phone: "+212 600 000 000", consent: true };
 const link = (search: string) => quoteFromLink(new URLSearchParams(search));
@@ -37,16 +37,13 @@ describe("links into the quote page", () => {
 });
 
 describe("quote content", () => {
-  it("shows a price for every need, taken from the price list", () => {
-    expect(Object.fromEntries(needs.map((n) => [n.id, n.price]))).toMatchObject({ site: "dès 2 300 DH", boutique: "dès 4 800 DH", refonte: "Sur devis", seo: "1 500 DH / mois" });
-  });
-  it("never offers a budget below the starting price, nor asks when the price is known", () => {
-    expect(budgetsFor({ ...emptyQuote, need: "application" }).map((b) => b.id)).toEqual(["5000-10000", "10000+", "inconnu"]);
-    expect(budgetsFor(filled)).toEqual([]);
-    expect(budgetsFor({ ...emptyQuote, need: "seo" })).toEqual([]);
+  it("only shows a price for the three websites", () => {
+    expect(priceOf(emptyQuote)).toBeFalsy();
+    expect(priceOf(filled)).toBe("4 000 DH");
+    for (const n of needs) expect(priceOf({ ...emptyQuote, need: n.id })).toBe(n.id === "site" ? "dès 2 300 DH" : "Sur devis");
   });
   it("drops the answers that no longer match when the need changes", () => {
-    expect(cleanQuote({ ...filled, need: "boutique", site: "x.ma", budget: "1500-2500" })).toMatchObject({ offer: "", goals: [], site: "", budget: "" });
+    expect(cleanQuote({ ...filled, need: "boutique", site: "x.ma" })).toMatchObject({ offer: "", goals: [], site: "" });
   });
   it("sends the contact details and a readable summary", () => {
     const r = quoteRequest(filled);

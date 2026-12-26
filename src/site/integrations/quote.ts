@@ -7,27 +7,19 @@ import type { OnlineRequest } from "./requests";
 
 /** First question. `ask` is the one follow-up question that suits this need. */
 export const needs = [
-  { id: "site", label: "Un site internet", service: "Site internet", price: startingPrice("vitrine"), ask: "Que doit faire votre site ?", options: ["Présenter mon activité", "Recevoir des demandes", "Montrer mes réalisations", "Prendre des rendez-vous", "Être trouvé sur Google"] },
-  { id: "boutique", label: "Une boutique en ligne", service: "Boutique en ligne", price: startingPrice("ecommerce"), ask: "Que doit permettre votre boutique ?", options: ["Paiement par carte", "Paiement à la livraison", "Commandes sur WhatsApp", "Gestion du stock", "Codes promo"] },
-  { id: "refonte", label: "Refaire mon site", service: "Refonte de site", price: startingPrice("refonte"), ask: "Qu’est-ce qui ne va pas aujourd’hui ?", options: ["Design dépassé", "Site trop lent", "Mal affiché sur téléphone", "Peu de demandes", "Difficile à modifier"] },
-  { id: "application", label: "Une application ou un CRM", service: "Application ou CRM", price: startingPrice("crm"), ask: "Que doit-elle gérer ?", options: ["Clients et prospects", "Devis et factures", "Rendez-vous", "Stock", "Équipe"] },
-  { id: "ia", label: "Automatiser avec l’IA", service: "Automatisation IA", price: startingPrice("ia"), ask: "Quelle tâche vous prend du temps ?", options: ["Répondre aux messages", "Relancer les clients", "Traiter des documents", "Écrire des contenus", "Faire des rapports"] },
-  { id: "seo", label: "Être visible sur Google", service: "SEO", price: startingPrice("seo"), ask: "Que voulez-vous améliorer ?", options: ["Ma position sur Google", "La vitesse du site", "Les textes du site", "Je ne sais pas, regardez"] },
-  { id: "instagram", label: "Animer mon Instagram", service: "Publications Instagram", price: startingPrice("design-marketing"), ask: "De quoi avez-vous besoin ?", options: ["Des publications régulières", "Des carrousels", "Les textes des publications", "Une image plus cohérente"] },
-  { id: "maintenance", label: "Entretenir mon site", service: "Maintenance", price: startingPrice("maintenance"), ask: "Que devons-nous prendre en charge ?", options: ["Mises à jour", "Sauvegardes", "Surveillance", "Support"] },
-  { id: "inconnu", label: "Je ne sais pas encore", service: "À définir ensemble", price: "Sur devis", ask: "Qu’aimeriez-vous obtenir ?", options: ["Être plus visible", "Recevoir plus de demandes", "Vendre en ligne", "Gagner du temps", "Une meilleure image"] },
+  { id: "site", label: "Un site internet", service: "Site internet", hint: "Vitrine ou entreprise", ask: "Que doit faire votre site ?", options: ["Présenter mon activité", "Recevoir des demandes", "Montrer mes réalisations", "Prendre des rendez-vous", "Être trouvé sur Google"] },
+  { id: "boutique", label: "Une boutique en ligne", service: "Boutique en ligne", hint: "Vendre et encaisser en ligne", ask: "Que doit permettre votre boutique ?", options: ["Paiement par carte", "Paiement à la livraison", "Commandes sur WhatsApp", "Gestion du stock", "Codes promo"] },
+  { id: "refonte", label: "Refaire mon site", service: "Refonte de site", hint: "Plus moderne, plus rapide", ask: "Qu’est-ce qui ne va pas aujourd’hui ?", options: ["Design dépassé", "Site trop lent", "Mal affiché sur téléphone", "Peu de demandes", "Difficile à modifier"] },
+  { id: "application", label: "Une application ou un CRM", service: "Application ou CRM", hint: "Sur mesure pour votre équipe", ask: "Que doit-elle gérer ?", options: ["Clients et prospects", "Devis et factures", "Rendez-vous", "Stock", "Équipe"] },
+  { id: "ia", label: "Automatiser avec l’IA", service: "Automatisation IA", hint: "Gagner du temps chaque jour", ask: "Quelle tâche vous prend du temps ?", options: ["Répondre aux messages", "Relancer les clients", "Traiter des documents", "Écrire des contenus", "Faire des rapports"] },
+  { id: "seo", label: "Être visible sur Google", service: "SEO", hint: "Attirer plus de visiteurs", ask: "Que voulez-vous améliorer ?", options: ["Ma position sur Google", "La vitesse du site", "Les textes du site", "Je ne sais pas, regardez"] },
+  { id: "instagram", label: "Animer mon Instagram", service: "Publications Instagram", hint: "Des publications soignées", ask: "De quoi avez-vous besoin ?", options: ["Des publications régulières", "Des carrousels", "Les textes des publications", "Une image plus cohérente"] },
+  { id: "maintenance", label: "Entretenir mon site", service: "Maintenance", hint: "Mises à jour et support", ask: "Que devons-nous prendre en charge ?", options: ["Mises à jour", "Sauvegardes", "Surveillance", "Support"] },
+  { id: "inconnu", label: "Je ne sais pas encore", service: "À définir ensemble", hint: "On en parle ensemble", ask: "Qu’aimeriez-vous obtenir ?", options: ["Être plus visible", "Recevoir plus de demandes", "Vendre en ligne", "Gagner du temps", "Une meilleure image"] },
 ] as const;
 export type Need = (typeof needs)[number];
 export type NeedId = Need["id"];
 
-/** `max` hides the ranges that end below the starting price of what was chosen. */
-const allBudgets = [
-  { id: "1500-2500", label: "1 500 à 2 500 DH", max: 2500 },
-  { id: "2500-5000", label: "2 500 à 5 000 DH", max: 5000 },
-  { id: "5000-10000", label: "5 000 à 10 000 DH", max: 10000 },
-  { id: "10000+", label: "Plus de 10 000 DH", max: Infinity },
-  { id: "inconnu", label: "Je ne sais pas", max: Infinity },
-];
 export const delays = ["Dès que possible", "Dans le mois", "D’ici 3 mois", "Pas pressé"];
 export const replies = [
   { id: "whatsapp", label: "WhatsApp" },
@@ -42,7 +34,6 @@ export type Quote = {
   goals: string[];
   /** Address of the current website. */
   site: string;
-  budget: string;
   delay: string;
   message: string;
   name: string;
@@ -52,17 +43,13 @@ export type Quote = {
   reply: (typeof replies)[number]["id"];
   consent: boolean;
 };
-export const emptyQuote: Quote = { need: "", offer: "", goals: [], site: "", budget: "", delay: "", message: "", name: "", company: "", phone: "", email: "", reply: "whatsapp", consent: false };
+export const emptyQuote: Quote = { need: "", offer: "", goals: [], site: "", delay: "", message: "", name: "", company: "", phone: "", email: "", reply: "whatsapp", consent: false };
 
 export const needOf = (q: Quote): Need | undefined => needs.find((n) => n.id === q.need);
 export const offerOf = (q: Quote) => (q.need === "site" ? pricing.websites.find((o) => o.id === q.offer) : undefined);
 export const asksSite = (q: Quote) => ["refonte", "seo", "maintenance"].includes(q.need);
-/** No budget question when the price is already known: an offer, or a monthly service. */
-export function budgetsFor(q: Quote) {
-  const need = needOf(q);
-  if (!need || offerOf(q) || ["seo", "instagram", "maintenance"].includes(need.id)) return [];
-  return allBudgets.filter((b) => b.max > (Number(need.price.replace(/\D/g, "")) || 0));
-}
+/** The price of the chosen offer. Only the three websites have a price: everything else is quoted. */
+export const priceOf = (q: Quote) => offerOf(q)?.price ?? (q.need === "site" ? startingPrice : q.need && "Sur devis");
 
 const NEED_OF_SERVICE: Record<ServiceId, NeedId> = {
   vitrine: "site", ecommerce: "boutique", refonte: "refonte", "sur-mesure": "application", crm: "application", ia: "ia", seo: "seo", "design-marketing": "instagram", maintenance: "maintenance",
@@ -106,7 +93,6 @@ export function cleanQuote(q: Quote): Quote {
     offer: offerOf(q)?.id ?? "",
     goals: q.goals.filter((g) => (need?.options as readonly string[] | undefined)?.includes(g)),
     site: asksSite(q) ? q.site.trim() : "",
-    budget: budgetsFor(q).some((b) => b.id === q.budget) ? q.budget : "",
   };
 }
 
@@ -120,7 +106,6 @@ export function summaryLines(input: Quote): [string, string][] {
       ["Offre", offer && `${offer.name} (${offer.price})`],
       ["Souhaits", q.goals.join(", ")],
       ["Site actuel", q.site],
-      ["Budget", allBudgets.find((b) => b.id === q.budget)?.label],
       ["Délai", q.delay],
       ["Message", q.message],
       ["Nom", q.name],

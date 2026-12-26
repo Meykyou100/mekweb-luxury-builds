@@ -20,7 +20,7 @@ const STEPS: Step[] = [
     id: "lead",
     label: "Demande",
     title: "Un prospect remplit votre formulaire",
-    text: "La demande arrive structurée : besoin, budget, délai et coordonnées. Plus d’e-mails à déchiffrer.",
+    text: "La demande arrive structurée : besoin, contenus, délai et coordonnées. Plus d’e-mails à déchiffrer.",
     panel: (
       <>
         <div className="wf-head">
@@ -34,7 +34,7 @@ const STEPS: Step[] = [
         <dl className="wf-fields">
           <div><dt>Activité</dt><dd>Restaurant · Rabat</dd></div>
           <div><dt>Besoin</dt><dd>Site vitrine + réservation en ligne</dd></div>
-          <div><dt>Budget</dt><dd>5 000 – 10 000 DH</dd></div>
+          <div><dt>Contenus</dt><dd>Menu, photos et horaires</dd></div>
           <div><dt>Délai</dt><dd>Lancement sous 6 semaines</dd></div>
         </dl>
       </>
@@ -62,7 +62,7 @@ const STEPS: Step[] = [
           </div>
         </div>
         <ul className="wf-checks" role="list">
-          <li><Tick /> Budget compatible avec le Site d’entreprise</li>
+          <li><Tick /> Le besoin correspond au Site d’entreprise</li>
           <li><Tick /> Besoin clair et délai réaliste</li>
           <li><Tick /> Coordonnées complètes et vérifiées</li>
         </ul>

@@ -93,31 +93,18 @@ export const servicesLd = services.map((s) => ({
   url: `${brand.siteUrl}/services#${s.id}`,
 }));
 
-const digits = (price: string) => price.replace(/\D/g, "");
-const svcTitle = (id: string) => services.find((s) => s.id === id)?.title ?? id;
-
 export const pricingLd = {
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
   name: "Tarifs MekWeb Agency",
-  itemListElement: [
-    ...pricing.websites.map((o) => ({ name: o.name, description: o.summary, price: o.price, from: false, monthly: false })),
-    ...[...pricing.projects, ...pricing.monthly].map((r) => ({ name: svcTitle(r.service), description: r.detail, price: r.price, from: !!r.prefix, monthly: !!r.unit })),
-  ]
-    .filter((o) => /\d/.test(o.price))
-    .map((o) => ({
-      "@type": "Offer",
-      name: o.name,
-      description: o.description,
-      price: digits(o.price),
-      priceCurrency: "MAD",
-      priceSpecification: o.monthly
-        ? { "@type": "UnitPriceSpecification", price: digits(o.price), priceCurrency: "MAD", unitCode: "MON" }
-        : o.from
-          ? { "@type": "PriceSpecification", minPrice: digits(o.price), priceCurrency: "MAD" }
-          : undefined,
-      seller: { "@id": ORG_ID },
-    })),
+  itemListElement: pricing.websites.map((o) => ({
+    "@type": "Offer",
+    name: o.name,
+    description: o.summary,
+    price: o.price.replace(/\D/g, ""),
+    priceCurrency: "MAD",
+    seller: { "@id": ORG_ID },
+  })),
 };
 
 /** Injects one or more JSON-LD blocks for the current page (removed on unmount). */
