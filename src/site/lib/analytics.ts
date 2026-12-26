@@ -24,7 +24,7 @@ const UMAMI = env.VITE_UMAMI_WEBSITE_ID as string | undefined;
 /** True when an analytics provider is configured (used by the privacy policy text). */
 export const analyticsEnabled = Boolean(PLAUSIBLE || UMAMI);
 
-function optedOut(): boolean {
+export function optedOut(): boolean {
   const n = navigator as Navigator & { globalPrivacyControl?: boolean };
   return n.doNotTrack === "1" || n.globalPrivacyControl === true;
 }

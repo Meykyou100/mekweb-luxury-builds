@@ -5,12 +5,10 @@ import { ServiceIcon } from "@site/components/ServiceIcon";
 import { SectionHead } from "@site/components/Blocks";
 import {
   categoryOutcomes,
-  clientLogos,
   pricing,
   proofPoints,
   serviceCategories,
   services,
-  testimonials,
   whyUs,
   type ServiceCategory,
   type ServiceId,
@@ -158,37 +156,6 @@ export function WhyUs() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-/** Real testimonials + client logos. Renders nothing until real entries exist in site.ts. */
-export function SocialProof() {
-  if (!testimonials.length && !clientLogos.length) return null;
-  return (
-    <section className="section section--ruled" aria-labelledby="proof-title">
-      <div className="container">
-        <SectionHead eyebrow="Ils nous font confiance" title={<span id="proof-title">Ce que disent nos clients</span>} />
-        {clientLogos.length > 0 && (
-          <ul className="logos" role="list" data-reveal>
-            {clientLogos.map((l) => (
-              <li key={l.name}>{l.url ? <a href={l.url} target="_blank" rel="noopener noreferrer"><img src={l.src} alt={l.name} loading="lazy" /></a> : <img src={l.src} alt={l.name} loading="lazy" />}</li>
-            ))}
-          </ul>
-        )}
-        {testimonials.length > 0 && (
-          <div className="quotes">
-            {testimonials.map((t) => (
-              <figure key={t.name} className="quote" data-reveal>
-                <blockquote>«&nbsp;{t.quote}&nbsp;»</blockquote>
-                <figcaption>
-                  <b>{t.name}</b> · {t.role}, {t.url ? <a href={t.url} target="_blank" rel="noopener noreferrer">{t.company}</a> : t.company}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

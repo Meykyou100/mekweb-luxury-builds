@@ -1,4 +1,4 @@
-type Head = { title: string; description: string; url: string; robots: string };
+type Head = { title: string; description: string; url: string; robots: string; image: string; type: "website" | "article" };
 
 /**
  * <head> content of the page being prerendered. Effects do not run on the server, so

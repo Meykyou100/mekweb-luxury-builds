@@ -1,46 +1,22 @@
 /**
- * Saves the requests of /contact and /devis, then warns the agency by e-mail.
+ * Saves the requests of /contact and /devis, then warns the agency (phone notification, e-mail).
  *
  * GET  → { enabled } : the forms ask this first and use WhatsApp / e-mail when it is false.
  *        /admin also reads { url, key } here: both are public by design (the publishable
  *        key opens nothing by itself, the database decides who can read).
+ *        A daily visit (crons in vercel.json) keeps the free database awake and clears old activity.
  * POST → { saved: true, reference }
  *
  * Server variables (Vercel → Settings → Environment Variables), never in the code:
  *   SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY   required
  *   RESEND_API_KEY, NOTIFY_EMAIL                                 optional, for the e-mail
  */
-import { createHash } from "node:crypto";
+import { configured, database, env, ipHash, isRefusal, json, oneOf, readForm, rows, text, UUID } from "../server/lib.js";
+import { notifyDevices } from "../server/push.js";
 
 const MAX_PER_HOUR = 5;
-const env = (name: string) => process.env[name]?.trim() ?? "";
-const configured = () => Boolean(env("SUPABASE_URL") && env("SUPABASE_SECRET_KEY"));
-
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const DAY = 86_400_000;
 const refuse = (message: string, status: number) => json({ saved: false, message }, status);
-
-function database(path: string, init: RequestInit = {}, prefer = "") {
-  const key = env("SUPABASE_SECRET_KEY");
-  return fetch(`${env("SUPABASE_URL").replace(/\/$/, "")}/rest/v1/${path}`, {
-    ...init,
-    signal: AbortSignal.timeout(8000),
-    headers: {
-      apikey: key,
-      // the older keys are tokens and must also be sent this way; the newer sb_secret_ ones must not
-      ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
-      "Content-Type": "application/json",
-      ...(prefer ? { Prefer: prefer } : {}),
-    },
-  });
-}
-async function rows<T>(res: Response): Promise<T[]> {
-  if (!res.ok) throw new Error(`database ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (await res.json()) as T[];
-}
-
-const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const oneOf = (v: unknown, list: string[]) => (typeof v === "string" && list.includes(v) ? v : "");
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Returns the row to save, or the message to show when something is missing. */
 function read(body: Record<string, unknown>): Record<string, unknown> | string {
@@ -71,18 +47,20 @@ function read(body: Record<string, unknown>): Record<string, unknown> | string {
     const m = (body.meeting ?? {}) as Record<string, unknown>;
     const date = text(m.date, 10);
     const time = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T12:00:00Z`) : NaN;
-    const day = 86_400_000;
     row.meeting_type = oneOf(m.type, ["telephone", "whatsapp", "visio"]);
     row.meeting_moment = oneOf(m.moment, ["matin", "apres-midi", "soir"]);
     row.meeting_date = date;
-    if (!row.meeting_type || !row.meeting_moment || !phone || !(time > Date.now() - day && time < Date.now() + 120 * day)) return "Choisissez un jour, un moment et un numéro.";
+    if (!row.meeting_type || !row.meeting_moment || !phone || !(time > Date.now() - DAY && time < Date.now() + 120 * DAY)) return "Choisissez un jour, un moment et un numéro.";
   }
   return row;
 }
 
-async function notify(row: Record<string, unknown>, reference: string) {
+const dayMonth = (iso: unknown) => String(iso).split("-").reverse().join("/");
+const MOMENTS: Record<string, string> = { matin: "matin", "apres-midi": "après-midi", soir: "soir" };
+const TYPES: Record<string, string> = { telephone: "téléphone", whatsapp: "WhatsApp", visio: "visio" };
+
+async function email(row: Record<string, unknown>, reference: string, what: string) {
   if (!env("RESEND_API_KEY") || !env("NOTIFY_EMAIL")) return;
-  const what = row.kind === "rdv" ? `Appel le ${String(row.meeting_date).split("-").reverse().join("/")} (${row.meeting_moment}, ${row.meeting_type})` : "Demande de devis";
   const lines = [what, `Nom : ${row.name}`, `Téléphone : ${row.phone}`, `E-mail : ${row.email}`, `Entreprise : ${row.company}`, `Besoin : ${row.service}`, `Message : ${row.message}`, "", "https://www.mekwebagency.com/admin"];
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -103,49 +81,48 @@ async function notify(row: Record<string, unknown>, reference: string) {
   }
 }
 
-export async function GET() {
+export async function GET(request?: Request) {
   if (!configured() || !env("SUPABASE_PUBLISHABLE_KEY")) return json({ enabled: false });
   // A paused or empty database must not take requests: ask it before saying yes.
   const ready = await database("site_requests?select=id&limit=1").then((r) => r.ok, () => false);
+  if (ready && request?.headers.get("user-agent")?.startsWith("vercel-cron")) {
+    const old = encodeURIComponent(new Date(Date.now() - 90 * DAY).toISOString());
+    await database(`site_events?created_at=lt.${old}`, { method: "DELETE" }).catch(() => {});
+  }
   return json(ready ? { enabled: true, url: env("SUPABASE_URL"), key: env("SUPABASE_PUBLISHABLE_KEY") } : { enabled: false });
 }
 
 export async function POST(request: Request) {
   if (!configured()) return refuse("L’envoi en ligne n’est pas disponible. Écrivez-nous sur WhatsApp.", 503);
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? new URL(request.url).host;
-  if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) return refuse("Envoi refusé.", 403);
-
-  const raw = await request.text();
-  if (raw.length > 40_000) return refuse("La demande est trop longue.", 413);
-  let body: Record<string, unknown>;
-  try {
-    body = JSON.parse(raw);
-    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
-  } catch {
-    return refuse("La demande est illisible. Rechargez la page et réessayez.", 400);
-  }
-  if (text(body.website, 10)) return refuse("Envoi refusé.", 400); // hidden field: only robots fill it
-
+  const body = await readForm(request, 40_000);
+  if (isRefusal(body)) return refuse(body.message, body.status);
   const row = read(body);
   if (typeof row === "string") return refuse(row, 422);
 
   try {
-    const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
-    row.ip_hash = createHash("sha256").update(`${ip}|${env("SUPABASE_SECRET_KEY")}`).digest("hex").slice(0, 32);
-    const saved = (key: unknown) => database(`site_requests?select=reference&key=eq.${key}`).then((r) => rows<{ reference: string }>(r));
+    row.ip_hash = ipHash(request);
+    const saved = (key: unknown) => rows<{ reference: string }>(database(`site_requests?select=reference&key=eq.${key}`));
 
     const [already] = await saved(row.key);
     if (already) return json({ saved: true, reference: already.reference });
 
     const since = encodeURIComponent(new Date(Date.now() - 3_600_000).toISOString());
-    const recent = await rows(await database(`site_requests?select=id&ip_hash=eq.${row.ip_hash}&created_at=gte.${since}&limit=${MAX_PER_HOUR}`));
+    const recent = await rows(database(`site_requests?select=id&ip_hash=eq.${row.ip_hash}&created_at=gte.${since}&limit=${MAX_PER_HOUR}`));
     if (recent.length >= MAX_PER_HOUR) return refuse("Vous avez déjà envoyé plusieurs demandes. Écrivez-nous plutôt sur WhatsApp.", 429);
 
-    const [created] = await rows<{ reference: string }>(
-      await database("site_requests?on_conflict=key&select=reference", { method: "POST", body: JSON.stringify(row) }, "return=representation,resolution=ignore-duplicates"),
+    if (row.kind === "rdv") {
+      const [open] = await rows<{ open_days: number[]; closed_dates: string[] }>(database("site_settings?select=open_days,closed_dates"));
+      const date = String(row.meeting_date);
+      if (open && (!open.open_days.includes(new Date(`${date}T12:00:00Z`).getUTCDay()) || open.closed_dates.includes(date))) return refuse("Ce jour n’est plus disponible. Choisissez-en un autre dans le calendrier.", 409);
+    }
+
+    const [created] = await rows<{ id: string; reference: string }>(
+      database("site_requests?on_conflict=key&select=id,reference", { method: "POST", body: JSON.stringify(row) }, "return=representation,resolution=ignore-duplicates"),
     );
-    if (created) await notify(row, created.reference);
+    if (created) {
+      const what = row.kind === "rdv" ? `Appel le ${dayMonth(row.meeting_date)} (${MOMENTS[String(row.meeting_moment)]}, ${TYPES[String(row.meeting_type)]})` : "Demande de devis";
+      await Promise.all([email(row, created.reference, what), notifyDevices({ title: `Nouvelle demande : ${row.name}`, body: [what, row.service].filter(Boolean).join(", "), open: `demandes/${created.id}` })]);
+    }
     const reference = created?.reference ?? (await saved(row.key))[0]?.reference; // the same form arrived twice at once
     if (!reference) throw new Error("no reference returned");
     return json({ saved: true, reference }, 201);

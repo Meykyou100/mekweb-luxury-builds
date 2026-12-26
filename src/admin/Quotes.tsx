@@ -1,29 +1,31 @@
 import { useEffect, useState } from "react";
 import { business, pricing } from "@site/content/site";
-import type { Run } from "./Admin";
-import { amount, money, shortDate, total } from "./format";
-import type { Line, Quote, Store } from "./store";
+import type { Screen } from "./Admin";
+import { amount, blankQuote, money, shortDate, total } from "./format";
+import type { Line, Quote } from "./store";
 
 const presets: Line[] = pricing.websites.map((o) => ({ label: o.name, qty: 1, price: Number(o.price.replace(/\D/g, "")) }));
 
-type Props = { store: Store; run: Run; quotes: Quote[]; draft: Quote | null; unsaved: React.MutableRefObject<boolean>; onOpen: (q?: Quote) => void; onClose: () => boolean; onSaved: (q: Quote) => void };
+/** The address of a new quote, already filled with a client's details when it starts from a request. */
+export const newQuote = (r?: { id: string }) => `devis/nouveau${r ? `-${r.id}` : ""}`;
 
-export function Quotes(props: Props) {
-  const { quotes, draft, onOpen } = props;
-  if (draft) return <Editor {...props} draft={draft} />;
+export function Quotes(screen: Screen) {
+  const { data, id, go } = screen;
+  const [draft] = useState(() => (id.startsWith("nouveau") ? blankQuote(data.requests.find((r) => id === `nouveau-${r.id}`)) : data.quotes.find((q) => q.id === id)));
+  if (draft && id) return <Editor {...screen} draft={draft} />;
   return (
-    <section className="quotes">
-      <header>
+    <section className="column">
+      <header className="column__head">
         <h1>Devis</h1>
-        <button className="b b--main" onClick={() => onOpen()}>
+        <button className="b b--main" onClick={() => go(newQuote())}>
           Nouveau devis
         </button>
       </header>
-      {quotes.length === 0 && <p className="empty">Aucun devis. Créez le premier, ou partez d’une demande.</p>}
+      {data.quotes.length === 0 && <p className="empty">Aucun devis. Créez le premier, ou partez d’une demande.</p>}
       <ul>
-        {quotes.map((q) => (
+        {data.quotes.map((q) => (
           <li key={q.id}>
-            <button className="row" onClick={() => onOpen(q)}>
+            <button className="row" onClick={() => go(`devis/${q.id}`)}>
               <strong>{q.client_name}</strong>
               <time dateTime={q.issued_on}>{shortDate(q.issued_on)}</time>
               <span>Devis {q.number}</span>
@@ -37,7 +39,7 @@ export function Quotes(props: Props) {
 }
 
 /** The sheet on screen is the document itself: what is typed is what is printed. */
-function Editor({ store, run, draft, unsaved, onClose, onSaved, onOpen: _onOpen }: Props & { draft: Quote }) {
+function Editor({ store, run, draft, unsaved, go, settle }: Screen & { draft: Quote }) {
   const [q, setQ] = useState(draft);
   const [dirty, setDirty] = useState(!draft.id);
   const [busy, setBusy] = useState(false);
@@ -61,7 +63,7 @@ function Editor({ store, run, draft, unsaved, onClose, onSaved, onOpen: _onOpen 
     if (!dirty) return q;
     setBusy(true);
     let saved: Quote | null = null;
-    const ok = await run(async () => {
+    await run(async () => {
       saved = await store.saveQuote({ ...q, lines, client_name: q.client_name.trim(), valid_until: q.valid_until || null });
     }, "Devis enregistré");
     setBusy(false);
@@ -69,7 +71,7 @@ function Editor({ store, run, draft, unsaved, onClose, onSaved, onOpen: _onOpen 
     setQ(saved);
     setDirty(false);
     unsaved.current = false;
-    if (ok) onSaved(saved);
+    settle(`devis/${(saved as Quote).id}`);
     return saved;
   };
   const pdf = async () => {
@@ -92,7 +94,7 @@ function Editor({ store, run, draft, unsaved, onClose, onSaved, onOpen: _onOpen 
   return (
     <section className="editor">
       <div className="editor__bar">
-        <button className="b" onClick={onClose}>
+        <button className="b" onClick={() => go("devis")}>
           Tous les devis
         </button>
         <button className="b" onClick={save} disabled={busy || !dirty}>
@@ -101,8 +103,13 @@ function Editor({ store, run, draft, unsaved, onClose, onSaved, onOpen: _onOpen 
         <button className="b b--main" onClick={pdf} disabled={busy}>
           Télécharger le PDF
         </button>
+        {q.id && (
+          <button className="quiet quiet--bad" onClick={() => confirm(`Supprimer le devis ${q.number} ? Vous ne pourrez pas le récupérer.`) && run(() => store.deleteQuote(q.id), "Devis supprimé").then((ok) => { if (ok) { unsaved.current = false; go("devis"); } })}>
+            Supprimer
+          </button>
+        )}
       </div>
-      {problem && <p role="alert" className="editor__problem">{problem}</p>}
+      {problem && <p role="alert" className="problem editor__problem">{problem}</p>}
 
       <div className="sheet">
         <header>

@@ -4,3 +4,4 @@ Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://www.mekwebagency.com/sitemap.xml
+Sitemap: https://www.mekwebagency.com/sitemap-blog.xml

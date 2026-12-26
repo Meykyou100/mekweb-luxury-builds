@@ -488,12 +488,10 @@ export const categoryOutcomes: Record<ServiceCategory, { title: string; text: st
 };
 
 /**
- * Testimonials and client logos. EMPTY ON PURPOSE: add only real quotes and logos,
- * with the client's permission. While a list is empty, its section is not displayed.
- *   testimonials: { quote, name, role, company, url? }
- *   clientLogos:  { name, src (file in /public/clients/), url? }
+ * Client logos. EMPTY ON PURPOSE: add only real ones, with the client's permission.
+ *   { name, src (file in /public/clients/), url? }
+ * Reviews are managed in /admin.
  */
-export const testimonials: { quote: string; name: string; role: string; company: string; url?: string }[] = [];
 export const clientLogos: { name: string; src: string; url?: string }[] = [];
 
 /* ------------------------------------------------------------------ */

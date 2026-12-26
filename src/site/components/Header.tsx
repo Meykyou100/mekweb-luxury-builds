@@ -14,6 +14,7 @@ export const nav = [
   { to: "/realisations", label: "Réalisations" },
   { to: "/agence", label: "Agence" },
   { to: "/tarifs", label: "Tarifs" },
+  { to: "/blog", label: "Blog" },
   { to: "/contact", label: "Contact" },
 ];
 

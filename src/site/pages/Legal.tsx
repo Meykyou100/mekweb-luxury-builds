@@ -8,7 +8,7 @@ import { photos } from "@site/content/photos";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
-const UPDATED = "2 décembre 2026";
+const UPDATED = "25 décembre 2026";
 
 export function Privacy() {
   useSeo({ title: "Politique de confidentialité", description: "Comment MekWeb Agency collecte, utilise et protège vos données personnelles.", path: "/confidentialite" });
@@ -28,6 +28,7 @@ export function Privacy() {
           <ul>
             <li>via le formulaire de demande de devis : nom, entreprise, e-mail, téléphone, ville, et les informations décrivant votre projet ;</li>
             <li>via le formulaire de contact : nom, téléphone, e-mail, jour souhaité pour l’appel et votre message ;</li>
+            <li>via votre lien personnel pour donner un avis : votre note, votre texte, votre nom et votre entreprise. Ils sont publiés sur ce site après relecture, et retirés sur simple demande ;</li>
             <li>lorsque vous nous contactez par WhatsApp, e-mail, téléphone ou Instagram : les informations contenues dans vos messages.</li>
           </ul>
           <p>Pour limiter les envois abusifs, une empreinte chiffrée de votre adresse IP peut être enregistrée avec votre demande. L’adresse elle-même n’est pas conservée.</p>
@@ -58,7 +59,11 @@ export function Privacy() {
             Ce site n’utilise pas de cookies publicitaires.{" "}
             {analyticsEnabled
               ? "Une mesure d’audience respectueuse de la vie privée, sans cookies et sans données personnelles, nous aide à comprendre quelles pages sont utiles (statistiques agrégées et anonymes). Si votre navigateur envoie le signal « Do Not Track » ou « Global Privacy Control », aucune mesure n’est effectuée."
-              : "Aucune mesure d’audience n’est utilisée."}
+              : "Aucun outil de mesure d’audience n’est utilisé."}
+          </p>
+          <p>
+            Nous comptons seulement les clics sur nos liens de contact (WhatsApp, téléphone, e-mail, Instagram) et les formulaires d’appel commencés puis quittés : le type d’action, la page et l’heure, sans rien qui
+            permette de vous reconnaître et sans ce que vous avez écrit. Ces lignes sont effacées après 90 jours. Rien n’est compté si votre navigateur envoie le signal « Do Not Track » ou « Global Privacy Control ».
           </p>
         </div>
       </section>

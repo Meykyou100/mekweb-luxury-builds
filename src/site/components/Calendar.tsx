@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { addDays, dayLabel, firstOpenDay, fromIso, isOpen, monthDays, monthLabel, toIso } from "@site/integrations/booking";
+import { addDays, dayLabel, firstOpenDay, fromIso, isOpen as isOpenDay, monthDays, monthLabel, toIso, type Availability } from "@site/integrations/booking";
 import { Arrow } from "./Icons";
 
 const shortMonth = new Intl.DateTimeFormat("fr-FR", { month: "short" });
@@ -10,8 +10,9 @@ const STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7
  * One month at a time, in six full weeks. `today` is null in the prerendered page (the build date would be
  * wrong for the visitor): the grid then keeps its place, empty, until the browser fills it.
  */
-export function Calendar({ today, value, onChange, invalid }: { today: Date | null; value: string; onChange: (iso: string) => void; invalid?: boolean }) {
-  const first = today && firstOpenDay(today);
+export function Calendar({ today, rules, value, onChange, invalid }: { today: Date | null; rules: Availability; value: string; onChange: (iso: string) => void; invalid?: boolean }) {
+  const isOpen = (d: Date, from: Date) => isOpenDay(d, from, rules);
+  const first = today && firstOpenDay(today, rules);
   const [shift, setShift] = useState(0);
   const grid = useRef<HTMLDivElement>(null);
   const view = first && new Date(first.getFullYear(), first.getMonth() + shift, 1);
@@ -36,6 +37,7 @@ export function Calendar({ today, value, onChange, invalid }: { today: Date | nu
     focusDay(next);
   };
 
+  if (today && !first) return <p className="cal__none">Aucun jour n’est ouvert pour le moment. Écrivez-nous sur WhatsApp, nous trouverons un horaire.</p>;
   return (
     <div className="cal" role="group" aria-labelledby="cal-month" aria-describedby={invalid ? "date-err" : undefined}>
       <div className="cal__head">

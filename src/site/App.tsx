@@ -16,6 +16,10 @@ const About = lazy(() => import("@site/pages/About"));
 const Pricing = lazy(() => import("@site/pages/Pricing"));
 const Quote = lazy(() => import("@site/pages/Quote"));
 const Contact = lazy(() => import("@site/pages/Contact"));
+const Blog = lazy(() => import("@site/pages/Blog"));
+const BlogPost = lazy(() => import("@site/pages/BlogPost"));
+const Reviews = lazy(() => import("@site/pages/Reviews"));
+const LeaveReview = lazy(() => import("@site/pages/LeaveReview"));
 const Privacy = lazy(() => import("@site/pages/Legal").then((m) => ({ default: m.Privacy })));
 const LegalNotice = lazy(() => import("@site/pages/Legal").then((m) => ({ default: m.LegalNotice })));
 const NotFound = lazy(() => import("@site/pages/NotFound"));
@@ -54,6 +58,10 @@ export function SiteRoutes() {
         <Route path="tarifs" element={<Pricing />} />
         <Route path="devis" element={<Quote />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="blog" element={<Blog />} />
+        <Route path="blog/:slug" element={<BlogPost />} />
+        <Route path="avis" element={<Reviews />} />
+        <Route path="votre-avis" element={<LeaveReview />} />
         <Route path="confidentialite" element={<Privacy />} />
         <Route path="mentions-legales" element={<LegalNotice />} />
         <Route path="*" element={<NotFound />} />

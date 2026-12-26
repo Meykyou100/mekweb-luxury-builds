@@ -6,12 +6,16 @@ import "./styles/global.css";
 import App from "./App";
 import { initTheme } from "./lib/theme";
 import { initAnalytics } from "./lib/analytics";
+import { initContactEvents } from "./lib/contactEvents";
 import { initScrollMemory } from "./lib/scrollMemory";
+import { readPageData } from "./integrations/content";
 
 document.documentElement.classList.remove("no-js");
 initTheme();
 initAnalytics();
+initContactEvents();
 initScrollMemory();
+readPageData();
 
 const root = document.getElementById("root")!;
 const app = (

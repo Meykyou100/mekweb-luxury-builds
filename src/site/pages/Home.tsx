@@ -11,7 +11,8 @@ import { ProjectCard } from "@site/components/ProjectCard";
 import { business, homeFaq, projects } from "@site/content/site";
 import { Faq } from "@site/components/Faq";
 import { GoogleRating } from "@site/components/GoogleRating";
-import { PricingPreview, ProofBar, ServiceOutcomes, SocialProof, WhyUs } from "@site/components/HomeSections";
+import { PricingPreview, ProofBar, ServiceOutcomes, WhyUs } from "@site/components/HomeSections";
+import { ReviewsSection } from "@site/components/Reviews";
 import { photos } from "@site/content/photos";
 import { Img } from "@site/components/Photo";
 import { faqLd, useJsonLd } from "@site/lib/schema";
@@ -174,7 +175,7 @@ export default function Home() {
 
       <WhyUs />
 
-      <SocialProof />
+      <ReviewsSection />
 
       <PricingPreview />
 

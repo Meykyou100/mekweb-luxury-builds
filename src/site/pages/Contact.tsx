@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { PageHero } from "@site/components/Blocks";
+import { PageHero, SectionHead } from "@site/components/Blocks";
 import { Calendar } from "@site/components/Calendar";
 import { TLink } from "@site/components/Transition";
+import { Faq } from "@site/components/Faq";
 import { Arrow, WhatsApp } from "@site/components/Icons";
-import { business, services } from "@site/content/site";
+import { ReviewsSection } from "@site/components/Reviews";
+import { business, homeFaq, services } from "@site/content/site";
 import {
+  availability,
   bookingMailto,
   bookingRequest,
   bookingSentence,
@@ -16,8 +19,10 @@ import {
   type Booking,
   type BookingErrors,
 } from "@site/integrations/booking";
+import { useContent } from "@site/integrations/content";
 import { newRequestKey, RequestError, requestsEnabled, sendRequest } from "@site/integrations/requests";
 import { track } from "@site/lib/analytics";
+import { contactEvent, contactKind } from "@site/lib/contactEvents";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 
@@ -28,11 +33,13 @@ const channels: { label: string; value: string; href: string; external?: boolean
   { label: "Instagram", value: business.instagram.handle, href: business.instagram.url, external: true },
 ];
 
-function CopyButton({ value }: { value: string }) {
+function CopyButton({ value, href }: { value: string; href: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
+      const kind = contactKind(href);
+      if (kind) contactEvent(kind);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -58,6 +65,10 @@ function BookingForm() {
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
+  const { data: open } = useContent("availability");
+  const rules = open ? { ...availability, ...open } : availability;
+  /** True between the first answer and the moment the request leaves. */
+  const unsent = useRef(false);
 
   useEffect(() => {
     const now = new Date();
@@ -68,10 +79,22 @@ function BookingForm() {
     return () => ac.abort();
   }, []);
   useEffect(() => {
+    const leave = () => {
+      if (unsent.current) contactEvent("abandon");
+      unsent.current = false;
+    };
+    addEventListener("pagehide", leave);
+    return () => {
+      removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
+  useEffect(() => {
     if (saved) done.current?.focus();
   }, [saved]);
 
   const set = <K extends keyof Booking>(k: K, v: Booking[K]) => {
+    unsent.current = true;
     setB((p) => ({ ...p, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setNotice(null);
@@ -93,7 +116,7 @@ function BookingForm() {
 
   const valid = () => {
     if (!today) return false;
-    const e = validateBooking(b, today);
+    const e = validateBooking(b, today, rules);
     setErrors(e);
     const first = (["date", "moment", "name", "phone", "email"] as const).find((k) => e[k]);
     if (!first) return true;
@@ -106,6 +129,8 @@ function BookingForm() {
     if (!valid()) return;
     if (channel === "whatsapp") window.open(bookingWhatsapp(b), "_blank", "noopener,noreferrer");
     else window.location.href = bookingMailto(b);
+    unsent.current = false;
+    contactEvent(channel);
     track("Appel transmis", { canal: channel, type: b.type });
     setNotice({
       kind: "sent",
@@ -125,6 +150,7 @@ function BookingForm() {
     setNotice(null);
     try {
       const { reference } = await sendRequest(bookingRequest(b), key.current, honeypot.current?.value ?? "");
+      unsent.current = false;
       track("Appel demandé", { type: b.type });
       setSaved({ reference, sentence: bookingSentence(b) });
     } catch (err) {
@@ -141,9 +167,14 @@ function BookingForm() {
         <p>
           Votre demande est enregistrée sous la référence <strong>{saved.reference}</strong>. Nous vous écrivons pour confirmer l’heure exacte.
         </p>
-        <TLink to="/realisations" className="btn">
-          Voir nos réalisations <Arrow />
-        </TLink>
+        <div className="btn-row">
+          <TLink to="/realisations" className="btn">
+            Voir nos réalisations <Arrow />
+          </TLink>
+          <a className="btn btn--ghost" href={`${business.whatsapp}?text=${encodeURIComponent(`Bonjour, je complète ma demande ${saved.reference} : `)}`} target="_blank" rel="noopener noreferrer">
+            <WhatsApp size={18} /> Ajouter un détail
+          </a>
+        </div>
       </div>
     );
 
@@ -152,7 +183,7 @@ function BookingForm() {
     <form className="booking" ref={form} onSubmit={submit} noValidate aria-label="Réserver un appel">
       <div className="booking__when">
         <h2>Quel jour vous arrange ?</h2>
-        <Calendar today={today} value={b.date} onChange={(d) => set("date", d)} invalid={Boolean(errors.date)} />
+        <Calendar today={today} rules={rules} value={b.date} onChange={(d) => set("date", d)} invalid={Boolean(errors.date)} />
         <div className="field">{error("date")}</div>
         <fieldset className="field" aria-describedby={errors.moment ? "moment-err" : undefined}>
           <legend>Moment de la journée</legend>
@@ -259,6 +290,15 @@ function BookingForm() {
   );
 }
 
+/** In order: this is what happens after the form is sent. */
+const next = [
+  { title: "Vous choisissez un jour", text: "Un jour, un moment, un numéro. C’est tout ce qu’il nous faut pour commencer." },
+  { title: "Nous confirmons l’heure", text: "Vous recevez un message avec l’heure exacte. Si elle ne vous va pas, répondez simplement." },
+  { title: "Nous parlons de votre projet", text: "30 minutes, au téléphone, sur WhatsApp ou en visio. Ensuite, vous recevez un devis clair, sans engagement." },
+];
+const FAQ_KEYS = ["Combien de temps", "textes ni mes photos", "modalités de paiement", "Où est située"];
+const faq = FAQ_KEYS.flatMap((k) => homeFaq.filter((f) => f.q.includes(k)));
+
 export default function Contact() {
   useSeo({
     title: "Contact — Agence web à Rabat",
@@ -279,7 +319,23 @@ export default function Contact() {
           <BookingForm />
         </div>
       </section>
-      <section className="section section--flush-top">
+      <section className="section section--flush-top" aria-labelledby="next-title">
+        <div className="container">
+          <h2 id="next-title" className="next__title">
+            Et après ?
+          </h2>
+          <ol className="next" role="list">
+            {next.map((s, i) => (
+              <li key={s.title}>
+                <span aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section className="section section--ruled">
         <div className="container reach">
           <div>
             <h2>Vous préférez écrire ?</h2>
@@ -294,10 +350,17 @@ export default function Contact() {
                   <small>{c.label}</small>
                   <strong>{c.value}</strong>
                 </a>
-                {c.copy && <CopyButton value={c.value} />}
+                {c.copy && <CopyButton value={c.value} href={c.href} />}
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+      <ReviewsSection limit={2} />
+      <section className="section section--ruled" aria-labelledby="faq-contact">
+        <div className="container grid-2" style={{ alignItems: "start" }}>
+          <SectionHead eyebrow="Avant l’appel" title={<span id="faq-contact">Ce qu’on nous demande souvent</span>} split={false} />
+          <Faq items={faq} />
         </div>
       </section>
     </div>

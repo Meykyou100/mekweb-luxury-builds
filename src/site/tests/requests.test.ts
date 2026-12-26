@@ -17,7 +17,7 @@ describe("booking", () => {
   it("opens weekdays only, from tomorrow", () => {
     expect(isOpen(today, today)).toBe(false);
     expect(isOpen(new Date(2026, 11, 26), today)).toBe(false); // Saturday
-    expect(toIso(firstOpenDay(today))).toBe("2026-12-28");
+    expect(toIso(firstOpenDay(today)!)).toBe("2026-12-28");
     expect(isOpen(new Date(2027, 5, 1), today)).toBe(false); // too far
   });
   it("always draws six weeks starting on Monday", () => {

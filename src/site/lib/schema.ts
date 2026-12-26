@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { brand } from "@site/config/brand";
 import { business, pricing, services } from "@site/content/site";
+import type { Post } from "@site/integrations/content-types";
 import { prerendered } from "./prerendered";
 
 /**
@@ -66,6 +67,20 @@ export function breadcrumbLd(trail: { name: string; path: string }[]) {
     itemListElement: [{ name: "Accueil", path: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: brand.siteUrl + t.path })),
   };
 }
+
+export const articleLd = (p: Post) => ({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: p.title,
+  description: p.excerpt || undefined,
+  image: p.cover ? (p.cover.startsWith("/") ? brand.siteUrl + p.cover : p.cover) : `${brand.siteUrl}/og-image.png`,
+  datePublished: p.published_at,
+  dateModified: p.updated_at > p.published_at ? p.updated_at : p.published_at,
+  inLanguage: "fr",
+  mainEntityOfPage: `${brand.siteUrl}/blog/${p.slug}`,
+  author: { "@id": ORG_ID },
+  publisher: { "@id": ORG_ID },
+});
 
 export const servicesLd = services.map((s) => ({
   "@context": "https://schema.org",

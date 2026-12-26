@@ -1,5 +1,6 @@
 /** What the admin reads and writes. The database itself refuses anyone who is not an admin (supabase/schema.sql). */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { ContactKind } from "@site/lib/contactEvents";
 
 export const statuses = [
   { id: "new", label: "Nouvelle" },
@@ -25,6 +26,7 @@ export type Request = {
   meeting_type: "telephone" | "whatsapp" | "visio" | null;
   meeting_date: string | null;
   meeting_moment: "matin" | "apres-midi" | "soir" | null;
+  meeting_time: string; // "" until agreed, then "15:30"
   details: [string, string][];
   notes: string;
 };
@@ -41,6 +43,38 @@ export type Quote = {
   issued_on: string;
   valid_until: string | null;
 };
+export type Review = {
+  id: string;
+  created_at: string;
+  token: string;
+  /** invited: the link was sent, nothing written yet. pending: waiting for your reading. */
+  status: "invited" | "pending" | "published" | "hidden";
+  source: "lien" | "google" | "whatsapp" | "email";
+  request_id: string | null;
+  name: string;
+  company: string;
+  rating: number | null;
+  body: string;
+  reply: string;
+  submitted_at: string | null;
+};
+export type Post = {
+  id: string; // "" until saved
+  updated_at: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  cover: string;
+  cover_alt: string;
+  status: "draft" | "published";
+  published_at: string | null;
+};
+export type Activity = { id: number; created_at: string; kind: ContactKind; page: string };
+export type Settings = { open_days: number[]; closed_dates: string[]; notify_clicks: boolean };
+export type Device = { endpoint: string; keys: Record<string, string> };
+
+export type Data = { requests: Request[]; quotes: Quote[]; reviews: Review[]; posts: Post[]; activity: Activity[]; settings: Settings };
 
 export interface Store {
   demo?: boolean;
@@ -48,23 +82,45 @@ export interface Store {
   session(): Promise<string | null>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
-  requests(): Promise<Request[]>;
-  updateRequest(id: string, patch: Partial<Pick<Request, "status" | "notes">>): Promise<void>;
+  /** Everything the screens show, except the text of the articles. */
+  load(): Promise<Data>;
+  updateRequest(id: string, patch: Partial<Pick<Request, "status" | "notes" | "meeting_date" | "meeting_time">>): Promise<void>;
   deleteRequest(id: string): Promise<void>;
-  quotes(): Promise<Quote[]>;
   saveQuote(q: Quote): Promise<Quote>;
   deleteQuote(id: string): Promise<void>;
+  addReview(r: Partial<Review> & { name: string }): Promise<Review>;
+  updateReview(id: string, patch: Partial<Review>): Promise<void>;
+  deleteReview(id: string): Promise<void>;
+  postBody(id: string): Promise<string>;
+  /** Throws SLUG_TAKEN when another article has the same address. */
+  savePost(p: Post & { body: string }): Promise<Post>;
+  deletePost(id: string): Promise<void>;
+  /** Puts files online and returns the address of the first one. */
+  upload(files: { name: string; blob: Blob }[]): Promise<string>;
+  removeFiles(names: string[]): Promise<void>;
+  saveSettings(patch: Partial<Settings>): Promise<void>;
+  addDevice(d: Device): Promise<void>;
+  removeDevice(endpoint: string): Promise<void>;
+  /** Sends a notification to every device; returns how many received it. */
+  testNotification(): Promise<number>;
 }
+export const SLUG_TAKEN = "slug taken";
 
-const REQUEST = "id,created_at,reference,kind,status,name,phone,email,company,service,message,meeting_type,meeting_date,meeting_moment,details,notes";
+const REQUEST = "id,created_at,reference,kind,status,name,phone,email,company,service,message,meeting_type,meeting_date,meeting_moment,meeting_time,details,notes";
 const QUOTE = "id,number,request_id,client_name,client_contact,currency,lines,note,issued_on,valid_until";
+const REVIEW = "id,created_at,token,status,source,request_id,name,company,rating,body,reply,submitted_at";
+const POST = "id,updated_at,slug,title,excerpt,category,cover,cover_alt,status,published_at";
+const BUCKET = "site-media";
 
 function supabaseStore(db: SupabaseClient): Store {
-  const check = <T>({ data, error }: { data: T; error: { message: string } | null }) => {
-    if (error) throw new Error(error.message);
+  const check = <T>({ data, error }: { data: T; error: { message: string; code?: string } | null }) => {
+    if (error) throw new Error(error.code === "23505" ? SLUG_TAKEN : error.message);
     return data;
   };
   const isAdmin = async () => check(await db.rpc("is_site_admin")) === true;
+  const list = async (table: string, columns: string, order = "created_at", limit = 1000) => check(await db.from(table).select(columns).order(order, { ascending: false }).limit(limit)) as unknown;
+  const change = async (table: string, id: string, patch: object) => void check(await db.from(table).update(patch).eq("id", id).select("id").single());
+  const remove = async (table: string, id: string) => void check(await db.from(table).delete().eq("id", id));
   return {
     async session() {
       const { data } = await db.auth.getSession();
@@ -79,15 +135,47 @@ function supabaseStore(db: SupabaseClient): Store {
       }
     },
     signOut: async () => void (await db.auth.signOut({ scope: "local" })),
-    requests: async () => check(await db.from("site_requests").select(REQUEST).order("created_at", { ascending: false }).limit(1000)) as unknown as Request[],
-    updateRequest: async (id, patch) => void check(await db.from("site_requests").update(patch).eq("id", id).select("id").single()),
-    deleteRequest: async (id) => void check(await db.from("site_requests").delete().eq("id", id)),
-    quotes: async () => check(await db.from("site_quotes").select(QUOTE).order("created_at", { ascending: false }).limit(1000)) as unknown as Quote[],
+    async load() {
+      const [requests, quotes, reviews, posts, activity, settings] = await Promise.all([
+        list("site_requests", REQUEST),
+        list("site_quotes", QUOTE),
+        list("site_reviews", REVIEW),
+        list("site_posts", POST),
+        list("site_events", "id,created_at,kind,page", "created_at", 500),
+        db.from("site_settings").select("open_days,closed_dates,notify_clicks").single().then(check),
+      ]);
+      return { requests, quotes, reviews, posts, activity, settings } as Data;
+    },
+    updateRequest: (id, patch) => change("site_requests", id, patch),
+    deleteRequest: (id) => remove("site_requests", id),
     async saveQuote({ id, number: _number, ...values }) {
       const query = id ? db.from("site_quotes").update(values).eq("id", id) : db.from("site_quotes").insert(values);
       return check(await query.select(QUOTE).single()) as unknown as Quote;
     },
-    deleteQuote: async (id) => void check(await db.from("site_quotes").delete().eq("id", id)),
+    deleteQuote: (id) => remove("site_quotes", id),
+    addReview: async (r) => check(await db.from("site_reviews").insert(r).select(REVIEW).single()) as unknown as Review,
+    updateReview: (id, patch) => change("site_reviews", id, patch),
+    deleteReview: (id) => remove("site_reviews", id),
+    postBody: async (id) => (check(await db.from("site_posts").select("body").eq("id", id).single()) as { body: string }).body,
+    async savePost({ id, ...values }) {
+      const query = id ? db.from("site_posts").update(values).eq("id", id) : db.from("site_posts").insert(values);
+      return check(await query.select(POST).single()) as unknown as Post;
+    },
+    deletePost: (id) => remove("site_posts", id),
+    async upload(files) {
+      await Promise.all(files.map(async ({ name, blob }) => check(await db.storage.from(BUCKET).upload(name, blob, { contentType: blob.type, cacheControl: "31536000" }))));
+      return db.storage.from(BUCKET).getPublicUrl(files[0].name).data.publicUrl;
+    },
+    removeFiles: async (names) => void check(await db.storage.from(BUCKET).remove(names)),
+    saveSettings: async (patch) => void check(await db.from("site_settings").update(patch).eq("id", true).select("id").single()),
+    addDevice: async (d) => void check(await db.from("site_push").upsert(d, { onConflict: "endpoint" })),
+    removeDevice: async (endpoint) => void check(await db.from("site_push").delete().eq("endpoint", endpoint)),
+    async testNotification() {
+      const { data } = await db.auth.getSession();
+      const res = await fetch("/api/push", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token}` } });
+      if (!res.ok) throw new Error(`push ${res.status}`);
+      return ((await res.json()) as { sent: number }).sent;
+    },
   };
 }
 

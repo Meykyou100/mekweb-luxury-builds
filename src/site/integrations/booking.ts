@@ -2,10 +2,13 @@
 import { business } from "../content/site";
 import type { OnlineRequest } from "./requests";
 
-/** Change your availability here. */
-export const availability = {
+export type Availability = { openDays: number[]; closed: string[]; firstDay: number; lastDay: number };
+/** Used until the days chosen in /admin arrive (Réglages). */
+export const availability: Availability = {
   /** 0 = Sunday … 6 = Saturday */
   openDays: [1, 2, 3, 4, 5],
+  /** Days off, yyyy-mm-dd */
+  closed: [],
   /** First bookable day, counted from today (1 = tomorrow). */
   firstDay: 1,
   /** How far ahead a visitor can book, in days. */
@@ -45,14 +48,14 @@ export const fromIso = (iso: string) => {
 };
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-export function isOpen(day: Date, today: Date): boolean {
-  return availability.openDays.includes(day.getDay()) && day >= addDays(today, availability.firstDay) && day <= addDays(today, availability.lastDay);
+export function isOpen(day: Date, today: Date, rules = availability): boolean {
+  return rules.openDays.includes(day.getDay()) && !rules.closed.includes(toIso(day)) && day >= addDays(today, rules.firstDay) && day <= addDays(today, rules.lastDay);
 }
 
-export function firstOpenDay(today: Date): Date {
-  let d = addDays(today, availability.firstDay);
-  while (!isOpen(d, today)) d = addDays(d, 1);
-  return d;
+/** null when every day is closed. */
+export function firstOpenDay(today: Date, rules = availability): Date | null {
+  for (let n = rules.firstDay; n <= rules.lastDay; n++) if (isOpen(addDays(today, n), today, rules)) return addDays(today, n);
+  return null;
 }
 
 /** Six full weeks starting on a Monday, so the calendar never changes height. */
@@ -68,9 +71,9 @@ export const dayLabel = (d: Date) => longDay.format(d).replace(/ 1 /, " 1er ");
 export const monthLabel = (year: number, month: number) => monthName.format(new Date(year, month, 1));
 
 export type BookingErrors = Partial<Record<keyof Booking, string>>;
-export function validateBooking(b: Booking, today: Date): BookingErrors {
+export function validateBooking(b: Booking, today: Date, rules = availability): BookingErrors {
   const e: BookingErrors = {};
-  if (!b.date || !isOpen(fromIso(b.date), today)) e.date = "Choisissez un jour disponible";
+  if (!b.date || !isOpen(fromIso(b.date), today, rules)) e.date = "Choisissez un jour disponible";
   if (!b.moment) e.moment = "Choisissez un moment de la journée";
   if (!b.name.trim()) e.name = "Indiquez votre nom";
   const digits = b.phone.replace(/\D/g, "");
