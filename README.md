@@ -64,6 +64,7 @@ To undo a release, use **Instant Rollback** in Vercel.
 | `.agents/` | Instructions for AI coding assistants |
 
 Website texts, services and prices are in `src/site/content/site.ts`.
+The page where a visitor sees their own future site (`/apercu`) is in `src/site/content/apercu.ts` (trades, colours, link) and `src/site/components/SitePreview.tsx` (the six example sites).
 
 `npm run build` prerenders every page listed in `public/sitemap.xml`, so Google and AI assistants
 can read them without JavaScript. To add a page: add its route in `src/site/App.tsx` **and** its URL in the sitemap.

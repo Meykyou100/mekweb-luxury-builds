@@ -33,6 +33,9 @@ export function Privacy() {
             <li>lorsque vous nous contactez par WhatsApp, e-mail, téléphone ou Instagram : les informations contenues dans vos messages.</li>
           </ul>
           <p>Pour limiter les envois abusifs, une empreinte chiffrée de votre adresse IP peut être enregistrée avec votre demande. L’adresse elle-même n’est pas conservée.</p>
+          <p>
+            Sur la page « Aperçu », le nom et la ville que vous écrivez restent dans votre navigateur et dans le lien que vous choisissez de partager. Ils ne nous sont envoyés que si vous demandez ce site par le formulaire de devis.
+          </p>
           <h2>Finalités</h2>
           <ul>
             <li>répondre à votre demande et vous recontacter ;</li>

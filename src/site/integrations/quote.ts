@@ -2,6 +2,7 @@
  * Quote requests: the questions, the checks and the summary. They are saved online when
  * the database is connected (see requests.ts), otherwise sent on WhatsApp / by e-mail.
  */
+import { previewMessage, type Preview } from "../content/apercu";
 import { business, pricing, startingPrice, type ServiceId } from "../content/site";
 import type { OnlineRequest } from "./requests";
 
@@ -84,6 +85,9 @@ export function quoteFromLink(params: URLSearchParams): Quote {
     message: others.filter((o) => o.goals.length).map((o) => `${o.other.service} : ${o.goals.join(", ")}.`).join("\n"),
   };
 }
+
+/** Coming from /apercu: the name is already written, and the request says which preview was chosen. */
+export const withPreview = (q: Quote, preview?: Preview): Quote => (preview ? { ...q, company: preview.name.trim(), message: previewMessage(preview) } : q);
 
 /** The need behind a service of the catalogue: its question and answers are the ones of the quote. */
 export const needOfService = (id: ServiceId): Need => needs.find((n) => n.id === NEED_OF_SERVICE[id])!;

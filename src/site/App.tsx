@@ -15,6 +15,7 @@ const Portfolio = lazy(() => import("@site/pages/Portfolio"));
 const About = lazy(() => import("@site/pages/About"));
 const Pricing = lazy(() => import("@site/pages/Pricing"));
 const Quote = lazy(() => import("@site/pages/Quote"));
+const Apercu = lazy(() => import("@site/pages/Apercu"));
 const Contact = lazy(() => import("@site/pages/Contact"));
 const Blog = lazy(() => import("@site/pages/Blog"));
 const BlogPost = lazy(() => import("@site/pages/BlogPost"));
@@ -57,6 +58,7 @@ export function SiteRoutes() {
         <Route path="agence" element={<About />} />
         <Route path="tarifs" element={<Pricing />} />
         <Route path="devis" element={<Quote />} />
+        <Route path="apercu" element={<Apercu />} />
         <Route path="contact" element={<Contact />} />
         <Route path="blog" element={<Blog />} />
         <Route path="blog/:slug" element={<BlogPost />} />

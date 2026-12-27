@@ -147,10 +147,10 @@ export default function Home() {
             {projects.map((p) => (
               <ProjectCard key={p.slug} p={p} />
             ))}
-            <TLink to="/devis" className="pnext">
+            <TLink to="/apercu" className="pnext">
               <strong>Et si le prochain était le vôtre ?</strong>
               <span>
-                Démarrer mon projet <Arrow size={20} />
+                Voir l’aperçu de mon site <Arrow size={20} />
               </span>
             </TLink>
           </div>

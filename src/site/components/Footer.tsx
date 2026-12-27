@@ -31,6 +31,9 @@ export function Footer() {
                 </li>
               ))}
               <li>
+                <TLink to="/apercu">Aperçu de votre site</TLink>
+              </li>
+              <li>
                 <TLink to="/devis">Démarrer mon projet</TLink>
               </li>
             </ul>

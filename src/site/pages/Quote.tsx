@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Phone } from "lucide-react";
 import { BrandLogo } from "@site/components/BrandLogo";
 import { Arrow, Check, WhatsApp } from "@site/components/Icons";
 import { Obj } from "@site/components/Obj";
 import { TLink } from "@site/components/Transition";
+import type { Preview } from "@site/content/apercu";
 import { business, pricing } from "@site/content/site";
 import {
   asksSite,
@@ -20,6 +21,7 @@ import {
   quoteWhatsapp,
   replies,
   validateQuote,
+  withPreview,
   QUOTE_STEPS,
   type Quote as Request,
   type NeedId,
@@ -99,8 +101,9 @@ function Sheet({ request, date }: { request: Request; date: string }) {
 export default function Quote() {
   useSeo({ title: "Devis création de site web au Maroc", description: "Demandez un devis gratuit pour la création de votre site web, e-commerce ou application. Réponse claire et détaillée de MekWeb Agency, agence web à Rabat.", path: "/devis" });
   const [params] = useSearchParams();
+  const arrived = useLocation().state as { apercu?: Preview } | null;
   const lenis = useLenis();
-  const [q, setQ] = useState<Request>(() => quoteFromLink(params));
+  const [q, setQ] = useState<Request>(() => withPreview(quoteFromLink(params), arrived?.apercu));
   // a link that already says what is needed ("Choisir cette offre") opens on the second question
   const [step, setStep] = useState(() => (quoteFromLink(params).need ? 1 : 0));
   const [errors, setErrors] = useState<QuoteErrors>({});

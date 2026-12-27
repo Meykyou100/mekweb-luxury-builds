@@ -24,7 +24,7 @@ const app = (
   </StrictMode>
 );
 // Pages are prerendered at build time (scripts/prerender.mjs): React takes over the existing HTML.
-// /devis?offre=… starts pre-filled, which the prerendered form is not, so it is drawn from scratch.
-const prefilled = location.pathname.startsWith("/devis") && location.search !== "";
+// /devis?offre=… and /apercu?nom=… start pre-filled, which the prerendered page is not, so they are drawn from scratch.
+const prefilled = /^\/(devis|apercu)\b/.test(location.pathname) && location.search !== "";
 if (root.hasChildNodes() && !prefilled) hydrateRoot(root, app);
 else createRoot(root).render(app);

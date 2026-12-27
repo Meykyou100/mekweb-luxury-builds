@@ -33,9 +33,12 @@ const ArrowUpRight = () => (
 export function ProjectCard({
   p,
   headingLevel = 3,
+  priority = false,
 }: {
   p: Project;
   headingLevel?: 2 | 3;
+  /** On screen as soon as the page opens: its capture is loaded first. */
+  priority?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -187,11 +190,15 @@ export function ProjectCard({
             >
               <img
                 src={p.shot.src}
+                // phones get the 800 px copy, enough for a card on any of their screens
+                srcSet={`${p.shot.src.replace(".webp", "-800.webp")} 800w, ${p.shot.src} ${p.shot.width}w`}
+                sizes="(min-width: 1100px) 40vw, (min-width: 720px) 50vw, 200px"
                 width={p.shot.width}
                 height={p.shot.height}
                 alt={`Page d’accueil du site ${p.title}`}
-                loading="lazy"
+                loading={priority ? "eager" : "lazy"}
                 decoding="async"
+                {...(priority ? { fetchpriority: "high" } : {})}
               />
             </span>
             <span className="pcard__glare" aria-hidden="true" />
@@ -206,7 +213,7 @@ export function ProjectCard({
 
         <div className="pcard__info">
           <p className="pcard__meta">
-            <span className="case__tag">{p.kind}</span>
+            <span className={`case__tag${p.kind === "Concept" ? " case__tag--concept" : ""}`}>{p.kind}</span>
             <span>
               {p.location} · {p.year}
             </span>

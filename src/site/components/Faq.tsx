@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { french } from "@site/lib/french";
 
 export type FaqItem = { q: string; a: string };
 
@@ -17,12 +18,12 @@ export function Faq({ items }: { items: FaqItem[] }) {
             <span className="faq__n" aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
             </span>
-            <span className="faq__q">{f.q}</span>
+            <span className="faq__q">{french(f.q)}</span>
             <span className="faq__icon" aria-hidden="true" />
           </summary>
           <div className="faq__a">
             {f.a.split("\n\n").map((para) => (
-              <p key={para.slice(0, 24)}>{para}</p>
+              <p key={para.slice(0, 24)}>{french(para)}</p>
             ))}
           </div>
         </details>

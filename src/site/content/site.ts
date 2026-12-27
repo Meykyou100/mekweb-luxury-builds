@@ -384,7 +384,8 @@ export const aiSteps = [
 export type Project = {
   slug: string;
   title: string;
-  kind: "Projet client" | "Plateforme SaaS";
+  /** "Concept": a demonstration site made by the agency, never presented as a client. */
+  kind: "Projet client" | "Plateforme SaaS" | "Concept";
   sector: string;
   location: string;
   year: string;
@@ -394,11 +395,11 @@ export type Project = {
   /** Live site: the card opens it in a new tab. */
   url: string;
   domain: string;
-  /** Full-page capture of the live site, scrolled inside the card. */
+  /** Full-page capture of the live site, scrolled inside the card. An 800 px copy sits next to it: <name>-800.webp. */
   shot: { src: string; width: number; height: number };
 };
 
-/** Only real, live client work. */
+/** Live work only. A concept says so in its label, its sector and its summary. */
 export const projects: Project[] = [
   {
     slug: "mn-motors",
@@ -427,6 +428,20 @@ export const projects: Project[] = [
     url: "https://mekloc.com/",
     domain: "mekloc.com",
     shot: { src: "/work/mekloc.webp", width: 1600, height: 8663 },
+  },
+  {
+    slug: "noire",
+    title: "NOIRÉ",
+    kind: "Concept",
+    sector: "Restaurant gastronomique marocain (fictif)",
+    location: "Marrakech",
+    year: "2026",
+    summary:
+      "Démonstration de l’agence pour la restauration : une porte marocaine qui s’ouvre au défilement, une carte où l’on soulève le couvercle du tajine en 3D et une demande de réservation. Le restaurant est imaginaire, le site est bien réel.",
+    highlights: ["Carte interactive en 3D", "Réservation (démonstration)", "Animations au défilement", "Site en anglais"],
+    url: "https://demo-restaurant-noir.vercel.app/",
+    domain: "demo-restaurant-noir.vercel.app",
+    shot: { src: "/work/noire.webp", width: 1200, height: 11696 },
   },
 ];
 

@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { prefersReducedMotion } from "@site/lib/capabilities";
 import { useLenis } from "@site/lib/SmoothScroll";
 
-type Go = (to: string) => void;
+type Go = (to: string, state?: unknown) => void;
 const Ctx = createContext<Go>(() => {});
 
 /** Two-panel curtain (ink + brand yellow) that covers the page between routes. */
@@ -48,7 +48,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   );
 
   const go = useCallback<Go>(
-    (to) => {
+    (to, state) => {
       const [path, hash] = to.split("#");
       if (path === location.pathname || path === "") {
         scrollTo(hash, false);
@@ -56,7 +56,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       const finish = () => {
-        navigate(to);
+        navigate(to, { state });
         requestAnimationFrame(() => {
           arrive(hash);
           document.getElementById("main")?.focus({ preventScroll: true });
@@ -91,17 +91,18 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 export const usePageTransition = () => useContext(Ctx);
 
 /** Internal link that plays the page transition. Modifier-clicks behave natively. */
-export const TLink = forwardRef<HTMLAnchorElement, LinkProps & { to: string }>(function TLink({ to, onClick, ...rest }, ref) {
+export const TLink = forwardRef<HTMLAnchorElement, LinkProps & { to: string }>(function TLink({ to, state, onClick, ...rest }, ref) {
   const go = usePageTransition();
   return (
     <Link
       ref={ref}
       to={to}
+      state={state}
       onClick={(e) => {
         onClick?.(e);
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
-        go(to);
+        go(to, state);
       }}
       {...rest}
     />

@@ -4,12 +4,12 @@
  * written in an article can run as code. Used by the site and by the preview in /admin.
  */
 import { Fragment, type ReactNode } from "react";
+import { french } from "./french";
 
 const safeLink = (url: string) => (/^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(url) ? url : null);
 const safeImage = (url: string) => (/^(https:\/\/|\/(?!\/)|blob:)/i.test(url) ? url : null);
 
-/** French spacing: a "?" or a "DH" never starts a line on its own. */
-export const french = (text: string) => text.replace(/ (?=[?!:;»])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=\d{3}(?!\d)|DH|€|%)/g, "$1\u00a0");
+export { french };
 
 function inline(source: string): ReactNode[] {
   const text = french(source);
