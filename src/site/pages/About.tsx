@@ -8,7 +8,7 @@ import { useSeo } from "@site/lib/seo";
 export default function About() {
   useSeo({
     title: "Agence web à Rabat — Qui sommes-nous",
-    description: `MekWeb Agency, agence digitale fondée par ${business.founder} à ${business.city}. Sites web, applications, CRM et IA pour des clients au Maroc et dans le monde entier.`,
+    description: `MekWeb Agency, agence digitale fondée par ${business.founder} à ${business.city}. Sites web, IA et CRM pour des clients au Maroc et dans le monde entier.`,
     path: "/agence",
   });
   const root = useRef<HTMLDivElement>(null);

@@ -1031,18 +1031,6 @@ h1.hero__meta { color: var(--ink-2); }
   .rate__cta { grid-column: auto; justify-self: end; }
 }
 
-.monthly { display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
-@media (min-width: 900px) { .monthly { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.month { display: flex; flex-direction: column; padding: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); border: 1px solid var(--line-dark); border-radius: 26px; background: linear-gradient(160deg, #18181b, #0f0f11 65%); transition: border-color 0.3s, transform 0.5s var(--ease-out); }
-.month:hover { border-color: rgba(246, 212, 76, 0.5); transform: translateY(-4px); }
-.month__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; background: var(--yellow); color: var(--on-yellow); }
-.month__name { margin-top: 1.4rem; font-size: var(--fs-lg); letter-spacing: -0.025em; line-height: 1.1; }
-@media (min-width: 900px) { .month__name { min-height: 2.2em; } }
-.month__detail { margin-top: 0.8rem; color: rgba(255, 255, 255, 0.7); font-size: var(--fs-sm); line-height: 1.55; }
-.month__inc { display: grid; gap: 0.6rem; margin-top: 1.4rem; padding-top: 1.3rem; border-top: 1px solid var(--line-dark); flex: 1; align-content: start; }
-.month__inc li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: var(--fs-sm); color: rgba(255, 255, 255, 0.85); line-height: 1.45; }
-.month__inc svg { flex: none; margin-top: 0.15rem; color: var(--yellow); }
-.month .btn { margin-top: 1.6rem; width: 100%; }
 .offers__note { margin-top: 1.5rem; font-size: var(--fs-sm); color: var(--muted); }
 
 .promises { display: grid; gap: 1px; margin-top: clamp(2rem, 4vw, 3rem); background: var(--line); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
@@ -1399,19 +1387,15 @@ button.cal__day[aria-pressed="true"] { background: var(--yellow); color: var(--o
 .need input:checked + span .obj, .mean input:checked + span .obj { transform: rotate(-6deg) scale(1.1); }
 .need b { font-weight: 650; line-height: 1.25; margin-top: auto; }
 .need small, .plan small { color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; }
-.need:last-child { grid-column: 1 / -1; }
-.need:last-child > span { min-height: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: center; }
-.need:last-child .obj { grid-row: span 2; margin-bottom: 0; }
-.need:last-child b { align-self: end; }
-.need:last-child small { align-self: start; }
-@media (min-width: 720px) {
+@media (min-width: 720px) { /* the three services in a row, "Je ne sais pas encore" below them */
   .needs { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
   .need > span { min-height: 168px; padding: 1.25rem; }
   .need .obj { width: 74px; }
-  .need:last-child { grid-column: auto; }
-  .need:last-child > span { display: flex; align-items: stretch; min-height: 168px; }
-  .need:last-child .obj { margin-bottom: 0.7rem; }
-  .need:last-child b, .need:last-child small { align-self: auto; }
+  .need:last-child { grid-column: 1 / -1; }
+  .need:last-child > span { min-height: 0; padding-block: 0.9rem; display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; }
+  .need:last-child .obj { grid-row: span 2; width: 56px; margin-bottom: 0; }
+  .need:last-child b { align-self: end; }
+  .need:last-child small { align-self: start; }
 }
 
 .plans { display: grid; gap: 0.6rem; }

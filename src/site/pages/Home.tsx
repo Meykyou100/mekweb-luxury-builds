@@ -31,7 +31,7 @@ export default function Home() {
   useSeo({
     title: "Agence web à Rabat — Création de site internet au Maroc | MekWeb Agency",
     description:
-      "MekWeb Agency, agence web à Rabat : création de sites internet dès 2 300 DH, sites vitrines, e-commerce, applications sur mesure, CRM, SEO et automatisation IA au Maroc.",
+      "MekWeb Agency, agence web à Rabat : création de sites internet dès 2 300 DH, automatisation IA et CRM sur mesure, à Rabat et partout au Maroc.",
     path: "/",
   });
   const root = useRef<HTMLDivElement>(null);
@@ -98,7 +98,7 @@ export default function Home() {
           <div className="hero__bottom">
             <div>
               <p className="lead" data-hero-fade>
-                Sites vitrines, boutiques en ligne, CRM et automatisations sur mesure. Nous créons des outils digitaux qui inspirent confiance, se chargent vite et transforment vos visiteurs en demandes concrètes.
+                Sites web, automatisation IA et CRM sur mesure. Nous créons des outils digitaux qui inspirent confiance, se chargent vite et transforment vos visiteurs en demandes concrètes.
               </p>
               <div className="hero__proof" data-hero-fade>
                 <GoogleRating />
@@ -129,7 +129,7 @@ export default function Home() {
           <SectionHead
             eyebrow="Services"
             title={<span id="svc-title">Voyez ce que vous allez recevoir</span>}
-            lead="Neuf services, un seul interlocuteur. Choisissez le vôtre et demandez votre devis en une minute."
+            lead="Trois services, un seul interlocuteur. Choisissez le vôtre et demandez votre devis en une minute."
           />
           <ServiceShowcase />
         </div>

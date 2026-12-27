@@ -6,7 +6,7 @@ import { services } from "@site/content/site";
 import { quoteLink } from "@site/integrations/quote";
 
 /**
- * Home page: the nine services, each shown at work. On a computer the names on the left
+ * Home page: the three services, each shown at work. On a computer the names on the left
  * change the scene; on a phone the scenes sit side by side and are swiped.
  */
 export function ServiceShowcase() {
@@ -17,7 +17,8 @@ export function ServiceShowcase() {
         {services.map((s) => (
           <li key={s.id}>
             <button type="button" aria-current={s.id === active ? "true" : undefined} onClick={() => setActive(s.id)}>
-              {s.title}
+              <b>{s.title}</b>
+              <span>{s.short}</span>
             </button>
           </li>
         ))}
@@ -25,7 +26,7 @@ export function ServiceShowcase() {
       <ul className="show__scenes" role="list" aria-label="Nos services">
         {services.map((s) => (
           <li key={s.id} className="show__scene" data-active={s.id === active ? "" : undefined}>
-            <ServiceDemo id={s.id} still />
+            <ServiceDemo id={s.id} />
             <div className="show__foot">
               <div>
                 <h3>{s.title}</h3>

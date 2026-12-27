@@ -20,7 +20,7 @@ export const organizationLd = {
   logo: `${brand.siteUrl}${brand.logo.original}`,
   image: `${brand.siteUrl}/og-image.png`,
   description:
-    "Agence web à Rabat : création de sites internet, sites vitrines, e-commerce, applications web sur mesure, CRM, automatisation IA et référencement SEO au Maroc.",
+    "Agence web à Rabat : création de sites internet, automatisation IA et CRM sur mesure au Maroc.",
   email: business.email,
   telephone: business.phones[0].tel,
   founder: { "@type": "Person", name: business.founder },

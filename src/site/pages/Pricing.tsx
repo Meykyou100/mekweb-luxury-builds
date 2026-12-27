@@ -40,7 +40,7 @@ function RateRow({ r }: { r: ServiceRate }) {
 export default function Pricing() {
   useSeo({
     title: "Prix d’un site web au Maroc — Tarifs",
-    description: `Tarifs MekWeb Agency : site vitrine ${vitrine.price}, site professionnel ${pro.price} et site d’entreprise ${entreprise.price} avec domaine et hébergement. E-commerce, applications, IA et SEO : devis gratuit.`,
+    description: `Tarifs MekWeb Agency : site vitrine ${vitrine.price}, site professionnel ${pro.price} et site d’entreprise ${entreprise.price} avec domaine et hébergement. Automatisation IA et CRM : devis gratuit.`,
     path: "/tarifs",
   });
   const root = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ export default function Pricing() {
       <PageHero
         eyebrow="Tarifs"
         title="Trois sites, trois prix clairs."
-        lead="Un prix fixe pour chaque site. Pour une boutique, une application ou un suivi mensuel, nous vous envoyons un devis gratuit, adapté à votre besoin."
+        lead="Un prix fixe pour chaque site. Pour une automatisation IA ou un CRM, nous vous envoyons un devis gratuit, adapté à votre besoin."
         aside={
           <nav className="price-jump" aria-label="Catégories de tarifs">
             <a href="#sites-web">
@@ -61,11 +61,7 @@ export default function Pricing() {
               <b>dès {vitrine.price}</b>
             </a>
             <a href="#projets">
-              <span>Projets digitaux</span>
-              <b>Sur devis</b>
-            </a>
-            <a href="#mensuel">
-              <span>Accompagnement mensuel</span>
+              <span>IA et CRM</span>
               <b>Sur devis</b>
             </a>
           </nav>
@@ -171,12 +167,12 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* ---------- Digital projects ---------- */}
+      {/* ---------- AI and CRM ---------- */}
       <section className="section section--ruled" id="projets" aria-labelledby="proj-title">
         <div className="container">
           <SectionHead
-            eyebrow="Projets digitaux"
-            title={<span id="proj-title">Boutiques, outils et automatisation</span>}
+            eyebrow="IA et CRM"
+            title={<span id="proj-title">Vos outils, sur devis</span>}
             lead="Le prix dépend de vos fonctionnalités. Vous recevez un devis détaillé et vous le validez avant tout développement."
           />
           <ul className="rates" role="list">
@@ -184,43 +180,6 @@ export default function Pricing() {
               <RateRow key={r.service} r={r} />
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* ---------- Monthly services ---------- */}
-      <section className="section section--dark" id="mensuel" aria-labelledby="month-title">
-        <div className="container">
-          <SectionHead
-            eyebrow="Accompagnement mensuel"
-            title={<span id="month-title">Votre présence en ligne, suivie chaque mois</span>}
-            lead="Des services mensuels pour rester visible, actif sur Instagram et toujours à jour. Le devis est gratuit."
-          />
-          <div className="monthly">
-            {pricing.monthly.map((r) => {
-              const s = services.find((x) => x.id === r.service)!;
-              return (
-                <article key={r.service} className="month" data-reveal aria-labelledby={`m-${s.id}`}>
-                  <span className="month__icon">
-                    <ServiceIcon id={s.id} size={24} />
-                  </span>
-                  <h3 id={`m-${s.id}`} className="month__name">
-                    {s.title}
-                  </h3>
-                  <p className="month__detail">{r.detail}</p>
-                  <ul role="list" className="month__inc">
-                    {s.includes.slice(0, 4).map((x) => (
-                      <li key={x}>
-                        <Check size={14} /> {x}
-                      </li>
-                    ))}
-                  </ul>
-                  <TLink to={`/devis?type=${s.projectType}&service=${s.id}`} className="btn btn--ghost">
-                    Demander un devis <Arrow />
-                  </TLink>
-                </article>
-              );
-            })}
-          </div>
         </div>
       </section>
 

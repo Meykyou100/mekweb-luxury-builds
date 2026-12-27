@@ -5,16 +5,13 @@ import { Obj, type ObjName } from "@site/components/Obj";
 import { ServiceDemo } from "@site/components/ServiceDemo";
 import { TechStack } from "@site/components/TechStack";
 import { TLink } from "@site/components/Transition";
-import { categoryOutcomes, serviceCategories, services, startingPrice, type Service, type ServiceCategory, type ServiceId } from "@site/content/site";
+import { services, startingPrice, type Service, type ServiceId } from "@site/content/site";
 import { needOfService, quoteLink, type Choice } from "@site/integrations/quote";
 import { useReveal } from "@site/lib/useReveal";
 import { useSeo } from "@site/lib/seo";
 import { breadcrumbLd, servicesLd, useJsonLd } from "@site/lib/schema";
 
-const groups = (Object.keys(serviceCategories) as ServiceCategory[]).map((c) => ({ id: c, items: services.filter((s) => s.category === c) }));
-const objects: Record<ServiceId, ObjName> = {
-  vitrine: "site", ecommerce: "boutique", refonte: "refonte", "sur-mesure": "application", crm: "document", ia: "ia", seo: "seo", "design-marketing": "instagram", maintenance: "maintenance",
-};
+const objects: Record<ServiceId, ObjName> = { vitrine: "site", ia: "ia", crm: "document" };
 const Plus = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
     <path d="M2 8h12" />
@@ -29,7 +26,7 @@ function Scene({ s, chosen, others, onToggle, onGoal }: { s: Service; chosen?: C
   return (
     <article id={s.id} className="svc" aria-labelledby={`${s.id}-t`}>
       <header className="svc__head" data-reveal>
-        <h3 id={`${s.id}-t`}>{s.title}</h3>
+        <h2 id={`${s.id}-t`}>{s.title}</h2>
         <p>{s.benefit}</p>
       </header>
       <div className="svc__demo" data-reveal>
@@ -49,7 +46,6 @@ function Scene({ s, chosen, others, onToggle, onGoal }: { s: Service; chosen?: C
             </li>
           ))}
         </ul>
-        {s.note && <p className="svc__note">{s.note}</p>}
         </div>
         <fieldset className="svc__goals">
           <legend>{need.ask}</legend>
@@ -96,9 +92,8 @@ function Scene({ s, chosen, others, onToggle, onGoal }: { s: Service; chosen?: C
 
 export default function Services() {
   useSeo({
-    title: "Services web : sites, e-commerce, CRM et IA au Maroc",
-    description:
-      "Création de sites vitrines et e-commerce, refonte, développement sur mesure, CRM, automatisation IA, SEO, design de publications Instagram et maintenance, à Rabat et partout au Maroc.",
+    title: "Création de sites web, IA et CRM au Maroc — Services",
+    description: "Trois services : création de sites web dès 2 300 DH, automatisation IA et CRM sur mesure. À Rabat et partout au Maroc, avec un seul interlocuteur.",
     path: "/services",
   });
   const root = useRef<HTMLDivElement>(null);
@@ -118,7 +113,7 @@ export default function Services() {
       <section className="svc-hero">
         <div className="container svc-hero__grid">
           <div>
-            <h1>Création de sites web au Maroc, de A à Z.</h1>
+            <h1>Sites web, IA et CRM au Maroc.</h1>
             <p className="lead">Regardez ce que vous allez recevoir, cochez ce qu’il vous faut : votre demande de devis se remplit toute seule.</p>
             <TLink to="/devis" className="btn btn--lg">
               Demander un devis <Arrow />
@@ -139,17 +134,11 @@ export default function Services() {
         </div>
       </section>
 
-      {groups.map((g) => (
-        <section key={g.id} id={`cat-${g.id}`} className="container svc-group" aria-labelledby={`grp-${g.id}`}>
-          <header className="svc-group__head" data-reveal>
-            <h2 id={`grp-${g.id}`}>{categoryOutcomes[g.id].title}</h2>
-            <p className="lead">{categoryOutcomes[g.id].text}</p>
-          </header>
-          {g.items.map((s) => (
-            <Scene key={s.id} s={s} chosen={choices.find((c) => c.service === s.id)} others={choices.filter((c) => c.service !== s.id)} onToggle={() => toggle(s.id)} onGoal={(x) => goal(s.id, x)} />
-          ))}
-        </section>
-      ))}
+      <div className="container svc-list">
+        {services.map((s) => (
+          <Scene key={s.id} s={s} chosen={choices.find((c) => c.service === s.id)} others={choices.filter((c) => c.service !== s.id)} onToggle={() => toggle(s.id)} onGoal={(x) => goal(s.id, x)} />
+        ))}
+      </div>
 
       <section className="section section--ruled" aria-labelledby="tech-title">
         <div className="container">

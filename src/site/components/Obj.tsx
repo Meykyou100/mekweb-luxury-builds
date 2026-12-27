@@ -1,7 +1,6 @@
 /** Our own 3D objects (public/objets), drawn in the materials of the logo: black lacquer and yellow. */
 export type ObjName =
-  | "site" | "boutique" | "refonte" | "application" | "ia" | "seo" | "instagram" | "maintenance"
-  | "inconnu" | "telephone" | "whatsapp" | "visio" | "email" | "compte-instagram" | "calendrier" | "document" | "confirme";
+  | "site" | "ia" | "inconnu" | "telephone" | "whatsapp" | "visio" | "email" | "compte-instagram" | "calendrier" | "document" | "confirme";
 
 /** Always decorative: the words next to it say the same thing. `sizes` is the width it is drawn at. */
 export function Obj({ name, sizes, eager }: { name: ObjName; sizes: string; eager?: boolean }) {

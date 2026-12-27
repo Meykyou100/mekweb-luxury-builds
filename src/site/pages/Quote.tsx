@@ -99,7 +99,7 @@ function Sheet({ request, date }: { request: Request; date: string }) {
 }
 
 export default function Quote() {
-  useSeo({ title: "Devis création de site web au Maroc", description: "Demandez un devis gratuit pour la création de votre site web, e-commerce ou application. Réponse claire et détaillée de MekWeb Agency, agence web à Rabat.", path: "/devis" });
+  useSeo({ title: "Devis création de site web au Maroc", description: "Demandez un devis gratuit pour votre site web, votre automatisation IA ou votre CRM. Réponse claire et détaillée de MekWeb Agency, agence web à Rabat.", path: "/devis" });
   const [params] = useSearchParams();
   const arrived = useLocation().state as { apercu?: Preview } | null;
   const lenis = useLenis();
@@ -262,7 +262,7 @@ export default function Quote() {
                           <label className="need" key={n.id}>
                             <input type="radio" name="need" value={n.id} checked={q.need === n.id} onChange={() => set("need", n.id)} />
                             <span>
-                              <Obj name={n.id} sizes="96px" eager />
+                              <Obj name={n.obj} sizes="96px" eager />
                               <b>{n.label}</b>
                               <small>{n.hint}</small>
                             </span>
@@ -315,7 +315,7 @@ export default function Quote() {
                       />
                       {asksSite(q) && (
                         <div className="field">
-                          <label htmlFor="q-site">Adresse de votre site</label>
+                          <label htmlFor="q-site">Adresse de votre site actuel</label>
                           <input {...field("site")} inputMode="url" autoComplete="url" autoCapitalize="none" placeholder="monsite.ma" maxLength={300} />
                           {error("site")}
                         </div>

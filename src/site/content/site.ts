@@ -42,29 +42,12 @@ export const business = {
   },
 } as const;
 
-export type ServiceId =
-  | "vitrine"
-  | "ecommerce"
-  | "sur-mesure"
-  | "refonte"
-  | "ia"
-  | "crm"
-  | "maintenance"
-  | "seo"
-  | "design-marketing";
-
-export type ServiceCategory = "creation" | "dev" | "growth";
-
-export const serviceCategories: Record<ServiceCategory, string> = {
-  creation: "Création web",
-  dev: "Développement & IA",
-  growth: "Visibilité & suivi",
-};
+/** What the agency sells: websites, AI and CRM (decided on 2026-12-27; six other services were dropped). */
+export type ServiceId = "vitrine" | "ia" | "crm";
 
 export type Service = {
   id: ServiceId;
   index: string;
-  category: ServiceCategory;
   title: string;
   short: string;
   description: string;
@@ -72,18 +55,15 @@ export type Service = {
   idealFor: string;
   /** The result the client gets, in one sentence. */
   benefit: string;
-  /** Optional scope note shown under the details. */
-  note?: string;
   /** Matches the existing quotation system's `projectType` values. */
-  projectType: "showcase" | "corporate" | "ecommerce" | "landing" | "redesign" | "webapp" | "other";
+  projectType: "showcase" | "webapp" | "other";
 };
 
 export const services: Service[] = [
   {
     id: "vitrine",
     index: "01",
-    category: "creation",
-    title: "Sites vitrines",
+    title: "Création de sites web",
     short: "Un site professionnel qui présente votre activité et inspire confiance.",
     description:
       "Un site clair, rapide et crédible qui présente votre activité et transforme les visiteurs en demandes de contact.",
@@ -96,90 +76,12 @@ export const services: Service[] = [
       "Mise en ligne et prise en main",
     ],
     benefit: "Une présence en ligne professionnelle qui donne envie de vous contacter.",
-    idealFor: "Entreprises, cabinets, agences et indépendants.",
+    idealFor: "Entreprises, commerces, cabinets et indépendants.",
     projectType: "showcase",
   },
   {
-    id: "ecommerce",
-    index: "02",
-    category: "creation",
-    title: "E-commerce",
-    short: "Une boutique en ligne pensée pour vendre, sur mobile comme sur ordinateur.",
-    description:
-      "Une boutique pensée pour vendre : catalogue lisible, parcours d’achat simple et gestion des commandes accessible.",
-    includes: [
-      "Catalogue produits et catégories",
-      "Pages produits optimisées",
-      "Panier et parcours de commande simplifié",
-      "Moyens de paiement adaptés à votre marché",
-      "Gestion des commandes",
-      "Prise en main de la gestion de la boutique",
-    ],
-    benefit: "Vendre en ligne avec une boutique que vous gérez vous-même.",
-    idealFor: "Marques et commerces qui veulent vendre en ligne.",
-    projectType: "ecommerce",
-  },
-  {
-    id: "refonte",
-    index: "03",
-    category: "creation",
-    title: "Refonte de sites web",
-    short: "Un site daté ou lent ? Nous modernisons son design et ses performances.",
-    description:
-      "Nous repartons de votre site actuel pour moderniser son image, clarifier son contenu et améliorer ses performances.",
-    includes: [
-      "Analyse de l’existant",
-      "Nouveau design et nouvelle structure",
-      "Reprise des contenus utiles",
-      "Amélioration de la vitesse et de l’affichage mobile",
-      "Redirections pour préserver le référencement",
-    ],
-    benefit: "Une image moderne, sans perdre ce que votre site a déjà construit.",
-    idealFor: "Sites datés, lents ou difficiles à mettre à jour.",
-    projectType: "redesign",
-  },
-  {
-    id: "sur-mesure",
-    index: "04",
-    category: "dev",
-    title: "Développement sur mesure",
-    short: "Applications web et plateformes conçues autour de votre métier.",
-    description:
-      "Quand un outil standard ne suffit pas, nous concevons une application web adaptée à votre métier et à vos utilisateurs.",
-    includes: [
-      "Analyse du besoin et des parcours",
-      "Interfaces et tableaux de bord",
-      "Base de données et authentification",
-      "Espaces clients ou administrateurs",
-      "Connexion à vos outils existants",
-    ],
-    benefit: "Un outil qui s’adapte à votre façon de travailler, pas l’inverse.",
-    idealFor: "Processus internes, plateformes et outils métier.",
-    projectType: "webapp",
-  },
-  {
-    id: "crm",
-    index: "05",
-    category: "dev",
-    title: "CRM et gestion digitale",
-    short: "Clients, prospects et devis centralisés dans un seul outil simple.",
-    description:
-      "Centralisez vos clients, vos prospects et vos devis dans un outil simple, conçu autour de votre façon de travailler.",
-    includes: [
-      "Fiches clients et prospects",
-      "Suivi des demandes et des devis",
-      "Documents PDF générés automatiquement",
-      "Vue d’ensemble de votre activité",
-      "Accès sécurisé pour votre équipe",
-    ],
-    benefit: "Moins de papier et de tableurs, plus de visibilité sur votre activité.",
-    idealFor: "Entreprises qui gèrent encore leurs clients sur papier ou tableur.",
-    projectType: "webapp",
-  },
-  {
     id: "ia",
-    index: "06",
-    category: "dev",
+    index: "02",
     title: "Automatisation IA",
     short: "Assistants et automatisations IA pour gagner du temps chaque jour.",
     description:
@@ -196,56 +98,22 @@ export const services: Service[] = [
     projectType: "other",
   },
   {
-    id: "seo",
-    index: "07",
-    category: "growth",
-    title: "SEO et performance",
-    short: "Être trouvé sur Google et offrir un site rapide à vos visiteurs.",
+    id: "crm",
+    index: "03",
+    title: "CRM sur mesure",
+    short: "Clients, prospects et devis centralisés dans un seul outil simple.",
     description:
-      "Nous améliorons la visibilité de votre site sur Google et sa vitesse de chargement, deux leviers directs pour vos conversions.",
+      "Centralisez vos clients, vos prospects et vos devis dans un outil simple, conçu autour de votre façon de travailler.",
     includes: [
-      "Audit technique et contenu",
-      "Optimisation de la vitesse",
-      "Structure, balises et données structurées",
-      "Conseils pour votre fiche Google Business Profile",
-      "Recommandations éditoriales",
+      "Fiches clients et prospects",
+      "Suivi des demandes et des devis",
+      "Documents PDF générés automatiquement",
+      "Vue d’ensemble de votre activité",
+      "Accès sécurisé pour votre équipe",
     ],
-    benefit: "Plus de visites qualifiées depuis Google, sans dépendre de la publicité.",
-    idealFor: "Sites qui existent mais qui ne génèrent pas assez de visites.",
-    projectType: "other",
-  },
-  {
-    id: "design-marketing",
-    index: "08",
-    category: "growth",
-    title: "Design & marketing digital",
-    short: "Des publications Instagram professionnelles, cohérentes avec votre marque.",
-    description:
-      "Nous concevons les publications de votre page Instagram : des posts et des carrousels soignés, fidèles à votre identité, accompagnés de leurs textes.",
-    includes: [
-      "Ligne graphique des publications, adaptée à votre marque",
-      "Design de posts et de carrousels",
-      "Rédaction des légendes et choix des hashtags",
-      "Calendrier de publication",
-      "Fichiers prêts à publier",
-    ],
-    benefit: "Une page Instagram professionnelle qui reflète la qualité de votre travail.",
-    idealFor: "Marques et entreprises qui veulent une page Instagram soignée.",
-    note: "Ce service concerne les publications Instagram (posts et carrousels). Les stories, les reels et la gestion de publicités ne sont pas inclus.",
-    projectType: "other",
-  },
-  {
-    id: "maintenance",
-    index: "09",
-    category: "growth",
-    title: "Maintenance et support",
-    short: "Un site toujours à jour, sécurisé et rapide, avec un interlocuteur dédié.",
-    description:
-      "Votre site reste à jour, sécurisé et rapide. Vous avez un interlocuteur quand vous avez besoin d’un changement.",
-    includes: ["Mises à jour techniques", "Sauvegardes et surveillance", "Petites évolutions de contenu", "Support réactif"],
-    benefit: "Vous vous occupez de votre activité, nous nous occupons de votre site.",
-    idealFor: "Sites en production qui doivent rester fiables.",
-    projectType: "other",
+    benefit: "Moins de papier et de tableurs, plus de visibilité sur votre activité.",
+    idealFor: "Entreprises qui gèrent encore leurs clients sur papier ou tableur.",
+    projectType: "webapp",
   },
 ];
 
@@ -333,16 +201,8 @@ export const pricing = {
     { label: "Fonctionnalités selon votre besoin", in: [false, false, true] },
   ],
   projects: [
-    { service: "ecommerce", detail: "Catalogue, panier, commande et paiement." },
-    { service: "crm", detail: "Clients, prospects et devis dans un seul outil." },
     { service: "ia", detail: "Assistants et automatisations pour gagner du temps." },
-    { service: "refonte", detail: "Selon l’état et la taille de votre site actuel." },
-    { service: "sur-mesure", detail: "Applications et plateformes conçues autour de votre métier." },
-  ] satisfies ServiceRate[],
-  monthly: [
-    { service: "seo", detail: "Audit, vitesse, balises et recommandations de contenu." },
-    { service: "design-marketing", detail: "Posts et carrousels Instagram, avec leurs textes." },
-    { service: "maintenance", detail: "Mises à jour, sauvegardes, surveillance et support." },
+    { service: "crm", detail: "Clients, prospects et devis dans un seul outil." },
   ] satisfies ServiceRate[],
   /** Payment flexibility: no fixed deposit, instalments by mutual agreement, always written in the quote. */
   payment: {
@@ -352,10 +212,9 @@ export const pricing = {
     points: ["Acompte personnalisé", "Paiement échelonné possible", "Conditions transparentes définies dans le devis"],
   },
   faq: [
-    { q: "Comment est calculé le prix final ?", a: "Les trois offres de site ont un prix fixe. Pour le reste (boutique, application, IA, visibilité, maintenance), le prix dépend de votre besoin : après un premier échange, nous vous envoyons un devis détaillé." },
+    { q: "Comment est calculé le prix final ?", a: "Les trois offres de site ont un prix fixe. Pour une automatisation IA ou un CRM, le prix dépend de votre besoin : après un premier échange, nous vous envoyons un devis détaillé." },
     { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
     { q: "Le nom de domaine et l’hébergement sont-ils inclus ?", a: "Oui, à partir du Site professionnel (4 000 DH) et pour le Site d’entreprise (5 000 DH). Pour le Site vitrine, nous les précisons dans le devis." },
-    { q: "La maintenance est-elle incluse ?", a: "La maintenance est proposée séparément, sur devis : mises à jour, sauvegardes, surveillance et support." },
     { q: "Travaillez-vous avec des clients hors du Maroc ?", a: "Oui. Basés au Maroc, nous travaillons à distance avec des clients partout dans le monde. Le devis peut être établi dans votre devise." },
     { q: "Que dois-je préparer avant de demander un devis ?", a: "Une idée de vos objectifs, de vos pages et de vos contenus suffit. Nous vous aidons à préciser le reste." },
   ],
@@ -482,16 +341,9 @@ export const whyUs = [
   },
   {
     title: "Un accompagnement après le lancement",
-    text: "Nous vous formons à la prise en main et restons disponibles. La maintenance peut être assurée selon vos besoins.",
+    text: "Nous vous formons à la prise en main de votre site et nous restons disponibles après la mise en ligne.",
   },
 ];
-
-/** Business outcome used as the headline of each service category on the homepage. */
-export const categoryOutcomes: Record<ServiceCategory, { title: string; text: string }> = {
-  creation: { title: "Être trouvé et choisi", text: "Un site ou une boutique qui inspire confiance et transforme vos visiteurs en clients." },
-  dev: { title: "Gagner du temps chaque semaine", text: "Des outils sur mesure et des automatisations qui prennent en charge le travail répétitif." },
-  growth: { title: "Rester visible et fiable", text: "Plus de visibilité sur Google et Instagram, et un site toujours à jour." },
-};
 
 /**
  * Client logos. EMPTY ON PURPOSE: add only real ones, with the client's permission.
@@ -507,17 +359,17 @@ export const clientLogos: { name: string; src: string; url?: string }[] = [];
 export const localSeo = {
   title: "Agence web à Rabat, au service de tout le Maroc",
   paragraphs: [
-    "MekWeb Agency est une agence web basée à Rabat. Nous créons des sites internet professionnels, des boutiques e-commerce et des applications web sur mesure pour les entreprises, les commerces et les indépendants.",
+    "MekWeb Agency est une agence web basée à Rabat. Nous créons des sites internet professionnels, des automatisations IA et des CRM sur mesure pour les entreprises, les commerces et les indépendants.",
     "Que votre entreprise soit à Rabat, Salé, Témara, Casablanca, Kénitra, Marrakech, Tanger, Fès, Agadir ou ailleurs au Maroc comme à l’international, nous pouvons vous accompagner à distance, par WhatsApp, e-mail ou visioconférence.",
   ],
-  keywords: ["Création de site web au Maroc", "Agence web Rabat", "Site vitrine", "Site e-commerce", "Développement sur mesure", "Référencement SEO", "Automatisation IA", "CRM sur mesure"],
+  keywords: ["Création de site web au Maroc", "Agence web Rabat", "Site vitrine", "Site professionnel", "Automatisation IA", "CRM sur mesure"],
 };
 
 export const homeFaq = [
   { q: "Quelles sont vos modalités de paiement ?", a: "Nous proposons des modalités de paiement flexibles, adaptées à chaque projet. Un acompte est généralement demandé à la validation du devis afin de lancer la réalisation.\n\nLe montant restant peut être réglé en plusieurs échéances ou avant la livraison finale, selon les conditions convenues ensemble.\n\nToutes les modalités de paiement sont clairement définies dans votre devis." },
   {
     q: "Combien coûte la création d’un site web au Maroc ?",
-    a: "Chez MekWeb Agency, un site vitrine coûte 2 300 DH. Le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH) incluent le nom de domaine et l’hébergement. Une boutique en ligne, une application ou une automatisation IA se chiffre sur devis, selon votre besoin.",
+    a: "Chez MekWeb Agency, un site vitrine coûte 2 300 DH. Le Site professionnel (4 000 DH) et le Site d’entreprise (5 000 DH) incluent le nom de domaine et l’hébergement. Un CRM ou une automatisation IA se chiffre sur devis, selon votre besoin.",
   },
   {
     q: "Où est située votre agence web ?",
@@ -529,11 +381,7 @@ export const homeFaq = [
   },
   {
     q: "Mon site sera-t-il visible sur Google ?",
-    a: "Chaque site est livré avec les bases du référencement naturel (SEO) : structure, balises, vitesse et compatibilité mobile. Nous proposons aussi un service SEO et performance pour améliorer durablement votre visibilité.",
-  },
-  {
-    q: "Créez-vous des boutiques en ligne ?",
-    a: "Oui. Nous créons des sites e-commerce avec catalogue produits, panier, parcours de commande et intégration des moyens de paiement adaptés à votre marché.",
+    a: "Chaque site est livré avec les bases du référencement naturel (SEO) : structure, balises, vitesse et compatibilité mobile.",
   },
   {
     q: "Je n’ai pas encore mes textes ni mes photos. Est-ce un problème ?",
@@ -549,6 +397,6 @@ export const homeFaq = [
   },
   {
     q: "Que se passe-t-il après la mise en ligne ?",
-    a: "Nous effectuons les vérifications finales et vous accompagnons après la livraison. Si vous le souhaitez, la maintenance (mises à jour, sauvegardes, petites évolutions) est proposée séparément.",
+    a: "Nous effectuons les vérifications finales et vous accompagnons après la livraison. Vous savez mettre à jour vos contenus, et nous restons disponibles si votre site doit évoluer.",
   },
 ];

@@ -63,8 +63,8 @@ export const techGroups: { title: string; text: string; items: Tech[] }[] = [
     items: [t(siPostgresql), t(siMysql, "MySQL"), t(siMongodb), t(siSupabase), t(siFirebase)],
   },
   {
-    title: "E-commerce & CMS",
-    text: "Boutiques en ligne, paiements et contenus modifiables.",
+    title: "CMS & paiement",
+    text: "Contenus modifiables et paiement en ligne.",
     items: [t(siWordpress), t(siShopify), t(siWoocommerce), t(siStripe)],
   },
   {
