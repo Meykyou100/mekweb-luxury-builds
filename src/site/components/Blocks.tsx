@@ -85,11 +85,14 @@ export function CtaBand({
   title = "Parlons de votre projet.",
   text,
   to = "/devis",
+  state,
   secondary = { to: "/realisations", label: "Voir nos réalisations" },
 }: {
   title?: string;
   text?: string;
   to?: string;
+  /** Carried to the page of the main button. */
+  state?: unknown;
   secondary?: { to: string; label: string } | null;
 }) {
   return (
@@ -105,7 +108,7 @@ export function CtaBand({
         </div>
         <div className="cta-band__actions" data-reveal>
           <div className="btn-row">
-            <TLink to={to} className="btn btn--lg">
+            <TLink to={to} state={state} className="btn btn--lg">
               Démarrer mon projet <Arrow />
             </TLink>
             {secondary && (
